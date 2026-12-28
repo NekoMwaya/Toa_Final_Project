@@ -1,0 +1,7 @@
+exp_id,name,modalities,params,model_size_mb,best_epoch,best_val_loss,best_val_acc,best_val_macro_f1,train_time_sec,cpu_latency_ms,notes
+E0,Badminton1DCNN (Coursework Baseline),Joints (68ch),374156,1.44,12,0.6414,0.78,0.7562,561.12,2.5578,"Exact coursework baseline reproduction; Adam lr=1e-3, unweighted CE, val-loss checkpointing."
+E1,SkeletonUpgradedNet (SE-ResTCN + Attn + MirrorAug + Focal),Joints + Vel (136ch),739341,2.854,20,0.5436,0.8023,0.7865,1855.83,7.2127,Architecture/augmentation ablation on skeleton-only inputs.
+E2,MultiModalBadmintonNet (Raw Noisy Shuttle),Joints + Pos + Raw Shuttle,938532,3.658,17,0.4665,0.8337,0.8182,2664.58,21.9653,"Multi-modal fusion using raw shuttle coordinates with unrecovered (0,0) dropouts."
+E3,MultiModalBadmintonNet (Linear-Interp Shuttle),Joints + Pos + Linear Shuttle,938532,3.658,19,0.4742,0.832,0.8181,3006.23,16.7511,Multi-modal fusion using classical piecewise-linear shuttle interpolation.
+E4,MultiModalBadmintonNet (Stage A Pose-Guided Recovered Shuttle),Joints + Pos + Recovered Shuttle,938532,3.657,17,0.4605,0.8347,0.8217,2748.4,13.1109,Full proposed pipeline: Stage A PoseGuidedShuttleInpainter + Stage B Gated Multi-Modal SE-ResTCN.
+E6,DebiasedMultiModalNet (Bio+Physics+CamElevAug+ValDebias),Joints+Bio + Pos + Recovered Shuttle+Physics,815048,3.182,20,0.5123,0.8317,0.8171,2218.03,14.8124,"Adds 12 biomechanical + 6 post-impact physics features, synthetic camera-elevation aug, mild loss (power=0.18), AvgPool1d(2), and val-only prior debiasing."

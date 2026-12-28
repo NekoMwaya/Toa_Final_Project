@@ -1,0 +1,102 @@
+[
+  {
+    "file": "01_push_baseline_fail_ours_pass.npz",
+    "clip_name": "Top_\u63a8\u7403/39_3_10_14",
+    "match_id": 39,
+    "true_label": "Push",
+    "true_class_id": 4,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Lob / Lift",
+    "proposed_e4_pred": "Push"
+  },
+  {
+    "file": "02_crosscourt_baseline_fail_ours_pass.npz",
+    "clip_name": "Top_\u52fe\u7403/40_2_10_8",
+    "match_id": 40,
+    "true_label": "Cross-Court Net",
+    "true_class_id": 1,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Net Shot",
+    "proposed_e4_pred": "Cross-Court Net"
+  },
+  {
+    "file": "03_smash_baseline_fail_ours_pass.npz",
+    "clip_name": "Bottom_\u6bba\u7403/42_2_34_15",
+    "match_id": 42,
+    "true_label": "Smash",
+    "true_class_id": 8,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Drop",
+    "proposed_e4_pred": "Smash"
+  },
+  {
+    "file": "04_drop_baseline_fail_ours_pass.npz",
+    "clip_name": "Top_\u5207\u7403/40_1_32_18",
+    "match_id": 40,
+    "true_label": "Drop",
+    "true_class_id": 0,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Smash",
+    "proposed_e4_pred": "Drop"
+  },
+  {
+    "file": "05_drive_baseline_fail_ours_pass.npz",
+    "clip_name": "Bottom_\u5e73\u7403/43_1_19_5",
+    "match_id": 43,
+    "true_label": "Drive",
+    "true_class_id": 2,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Clear",
+    "proposed_e4_pred": "Drive"
+  },
+  {
+    "file": "06_real_dropout_push_recovery.npz",
+    "clip_name": "Top_\u63a8\u7403/39_2_29_3",
+    "match_id": 39,
+    "true_label": "Push",
+    "true_class_id": 4,
+    "observed_shuttle_frames": 16,
+    "baseline_e0_pred": "Push",
+    "proposed_e4_pred": "Push"
+  },
+  {
+    "file": "07_real_dropout_smash_recovery.npz",
+    "clip_name": "Top_\u6bba\u7403/44_3_3_2",
+    "match_id": 44,
+    "true_label": "Smash",
+    "true_class_id": 8,
+    "observed_shuttle_frames": 21,
+    "baseline_e0_pred": "Smash",
+    "proposed_e4_pred": "Smash"
+  },
+  {
+    "file": "08_lob_lift_clean.npz",
+    "clip_name": "Top_\u6311\u7403/42_2_34_6",
+    "match_id": 42,
+    "true_label": "Lob / Lift",
+    "true_class_id": 3,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Lob / Lift",
+    "proposed_e4_pred": "Lob / Lift"
+  },
+  {
+    "file": "09_clear_clean.npz",
+    "clip_name": "Bottom_\u9577\u7403/40_2_7_5",
+    "match_id": 40,
+    "true_label": "Clear",
+    "true_class_id": 11,
+    "observed_shuttle_frames": 30,
+    "baseline_e0_pred": "Clear",
+    "proposed_e4_pred": "Clear"
+  },
+  {
+    "file": "10_hard_error_case.npz",
+    "clip_name": "Bottom_\u63a8\u7403/39_1_15_2",
+    "match_id": 39,
+    "true_label": "Push",
+    "true_class_id": 4,
+    "observed_shuttle_frames": 29,
+    "baseline_e0_pred": "Push",
+    "proposed_e4_pred": "Lob / Lift"
+  }
+]

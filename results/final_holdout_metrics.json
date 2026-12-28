@@ -1,0 +1,1796 @@
+{
+  "n_test_clips": 3337,
+  "test_matches": [
+    39,
+    40,
+    42,
+    43,
+    44
+  ],
+  "cpu_latency_ms": {
+    "E0_baseline": 2.4186,
+    "E1_skeleton": 6.4384,
+    "StageA_inpainter": 6.1644,
+    "StageB_multimodal": 13.2796,
+    "EndToEnd_StageA_plus_StageB": 19.444
+  },
+  "model_sizes_mb": {
+    "E0_baseline": 1.44,
+    "StageA_inpainter": 2.301,
+    "E4_multimodal": 3.657
+  },
+  "experiments": {
+    "E0": {
+      "test_loss": 0.642,
+      "test_accuracy": 0.777,
+      "test_macro_f1": 0.7554,
+      "test_weighted_f1": 0.7732,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.7709,
+          "recall": 0.7905,
+          "f1": 0.7806,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.6329,
+          "recall": 0.4808,
+          "f1": 0.5464,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.6815,
+          "recall": 0.4577,
+          "f1": 0.5476,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.6833,
+          "recall": 0.8022,
+          "f1": 0.738,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.5612,
+          "recall": 0.5342,
+          "f1": 0.5474,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.64,
+          "recall": 0.6531,
+          "f1": 0.6465,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.7932,
+          "recall": 0.7343,
+          "f1": 0.7626,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.8214,
+          "recall": 0.8787,
+          "f1": 0.8491,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8378,
+          "recall": 0.823,
+          "f1": 0.8304,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9543,
+          "recall": 1.0,
+          "f1": 0.9766,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 0.9895,
+          "recall": 0.9216,
+          "f1": 0.9543,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.8662,
+          "recall": 0.905,
+          "f1": 0.8852,
+          "support": 379
+        }
+      ],
+      "top_confused_pairs": [
+        {
+          "true_class": "Push",
+          "pred_class": "Lob / Lift",
+          "count": 123,
+          "pct_of_true": 42.12
+        },
+        {
+          "true_class": "Lob / Lift",
+          "pred_class": "Push",
+          "count": 71,
+          "pct_of_true": 15.43
+        },
+        {
+          "true_class": "Smash",
+          "pred_class": "Drop",
+          "count": 44,
+          "pct_of_true": 9.73
+        },
+        {
+          "true_class": "Drop",
+          "pred_class": "Smash",
+          "count": 37,
+          "pct_of_true": 11.75
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Net Shot",
+          "count": 33,
+          "pct_of_true": 9.43
+        },
+        {
+          "true_class": "Cross-Court Net",
+          "pred_class": "Net Shot",
+          "count": 28,
+          "pct_of_true": 26.92
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Push",
+          "count": 24,
+          "pct_of_true": 11.94
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Lob / Lift",
+          "count": 21,
+          "pct_of_true": 10.45
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Defensive Block",
+          "count": 20,
+          "pct_of_true": 9.95
+        },
+        {
+          "true_class": "Net Shot",
+          "pred_class": "Defensive Block",
+          "count": 20,
+          "pct_of_true": 4.49
+        }
+      ],
+      "confusion_matrix": [
+        [
+          249,
+          0,
+          4,
+          0,
+          1,
+          0,
+          3,
+          2,
+          37,
+          1,
+          0,
+          18
+        ],
+        [
+          0,
+          50,
+          2,
+          3,
+          2,
+          4,
+          15,
+          28,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          2,
+          92,
+          21,
+          24,
+          3,
+          20,
+          2,
+          11,
+          0,
+          0,
+          12
+        ],
+        [
+          0,
+          1,
+          1,
+          369,
+          71,
+          0,
+          4,
+          13,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          123,
+          156,
+          3,
+          1,
+          6,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          4,
+          11,
+          32,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          14,
+          19,
+          9,
+          3,
+          3,
+          257,
+          33,
+          3,
+          0,
+          0,
+          2
+        ],
+        [
+          3,
+          12,
+          1,
+          5,
+          9,
+          3,
+          20,
+          391,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          44,
+          0,
+          12,
+          0,
+          1,
+          2,
+          2,
+          0,
+          372,
+          0,
+          0,
+          19
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          188,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          7,
+          94,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          6,
+          0,
+          0,
+          2,
+          0,
+          20,
+          0,
+          1,
+          343
+        ]
+      ]
+    },
+    "E1": {
+      "test_loss": 0.5398,
+      "test_accuracy": 0.8019,
+      "test_macro_f1": 0.784,
+      "test_weighted_f1": 0.7996,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.8179,
+          "recall": 0.7556,
+          "f1": 0.7855,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.6436,
+          "recall": 0.625,
+          "f1": 0.6341,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.6585,
+          "recall": 0.5373,
+          "f1": 0.5918,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.7327,
+          "recall": 0.8283,
+          "f1": 0.7776,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.6732,
+          "recall": 0.5856,
+          "f1": 0.6264,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.6316,
+          "recall": 0.7347,
+          "f1": 0.6792,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.7971,
+          "recall": 0.7857,
+          "f1": 0.7914,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.877,
+          "recall": 0.8652,
+          "f1": 0.871,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8165,
+          "recall": 0.8562,
+          "f1": 0.8359,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9541,
+          "recall": 0.9947,
+          "f1": 0.974,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 0.9789,
+          "recall": 0.9118,
+          "f1": 0.9442,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.8728,
+          "recall": 0.9235,
+          "f1": 0.8974,
+          "support": 379
+        }
+      ],
+      "top_confused_pairs": [
+        {
+          "true_class": "Push",
+          "pred_class": "Lob / Lift",
+          "count": 108,
+          "pct_of_true": 36.99
+        },
+        {
+          "true_class": "Lob / Lift",
+          "pred_class": "Push",
+          "count": 62,
+          "pct_of_true": 13.48
+        },
+        {
+          "true_class": "Drop",
+          "pred_class": "Smash",
+          "count": 47,
+          "pct_of_true": 14.92
+        },
+        {
+          "true_class": "Smash",
+          "pred_class": "Drop",
+          "count": 32,
+          "pct_of_true": 7.08
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Net Shot",
+          "count": 24,
+          "pct_of_true": 6.86
+        },
+        {
+          "true_class": "Net Shot",
+          "pred_class": "Defensive Block",
+          "count": 24,
+          "pct_of_true": 5.39
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Defensive Block",
+          "count": 23,
+          "pct_of_true": 11.44
+        },
+        {
+          "true_class": "Drop",
+          "pred_class": "Clear",
+          "count": 21,
+          "pct_of_true": 6.67
+        },
+        {
+          "true_class": "Clear",
+          "pred_class": "Smash",
+          "count": 19,
+          "pct_of_true": 5.01
+        },
+        {
+          "true_class": "Cross-Court Net",
+          "pred_class": "Net Shot",
+          "count": 18,
+          "pct_of_true": 17.31
+        }
+      ],
+      "confusion_matrix": [
+        [
+          238,
+          0,
+          5,
+          0,
+          0,
+          0,
+          3,
+          1,
+          47,
+          0,
+          0,
+          21
+        ],
+        [
+          0,
+          65,
+          2,
+          2,
+          1,
+          2,
+          14,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          2,
+          108,
+          17,
+          8,
+          8,
+          23,
+          1,
+          16,
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          0,
+          3,
+          381,
+          62,
+          1,
+          4,
+          7,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          7,
+          108,
+          171,
+          3,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          5,
+          36,
+          1,
+          1,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          5,
+          18,
+          18,
+          6,
+          1,
+          1,
+          275,
+          24,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          3,
+          16,
+          3,
+          6,
+          6,
+          1,
+          24,
+          385,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          32,
+          0,
+          12,
+          0,
+          0,
+          4,
+          0,
+          0,
+          387,
+          0,
+          0,
+          17
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          187,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          8,
+          93,
+          0
+        ],
+        [
+          3,
+          0,
+          4,
+          0,
+          0,
+          1,
+          1,
+          0,
+          19,
+          0,
+          1,
+          350
+        ]
+      ]
+    },
+    "E2": {
+      "test_loss": 0.4773,
+      "test_accuracy": 0.8298,
+      "test_macro_f1": 0.8166,
+      "test_weighted_f1": 0.8252,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.8258,
+          "recall": 0.8127,
+          "f1": 0.8192,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.7527,
+          "recall": 0.6731,
+          "f1": 0.7107,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.6943,
+          "recall": 0.5423,
+          "f1": 0.6089,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.7345,
+          "recall": 0.9261,
+          "f1": 0.8192,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.7537,
+          "recall": 0.524,
+          "f1": 0.6182,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.7414,
+          "recall": 0.8776,
+          "f1": 0.8037,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.8119,
+          "recall": 0.7771,
+          "f1": 0.7942,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.8683,
+          "recall": 0.9034,
+          "f1": 0.8855,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8587,
+          "recall": 0.8872,
+          "f1": 0.8727,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9632,
+          "recall": 0.9734,
+          "f1": 0.9683,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 1.0,
+          "recall": 0.9216,
+          "f1": 0.9592,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.9302,
+          "recall": 0.9499,
+          "f1": 0.9399,
+          "support": 379
+        }
+      ],
+      "top_confused_pairs": [
+        {
+          "true_class": "Push",
+          "pred_class": "Lob / Lift",
+          "count": 130,
+          "pct_of_true": 44.52
+        },
+        {
+          "true_class": "Drop",
+          "pred_class": "Smash",
+          "count": 38,
+          "pct_of_true": 12.06
+        },
+        {
+          "true_class": "Smash",
+          "pred_class": "Drop",
+          "count": 31,
+          "pct_of_true": 6.86
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Net Shot",
+          "count": 30,
+          "pct_of_true": 8.57
+        },
+        {
+          "true_class": "Net Shot",
+          "pred_class": "Defensive Block",
+          "count": 27,
+          "pct_of_true": 6.07
+        },
+        {
+          "true_class": "Lob / Lift",
+          "pred_class": "Push",
+          "count": 26,
+          "pct_of_true": 5.65
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Drive",
+          "count": 24,
+          "pct_of_true": 6.86
+        },
+        {
+          "true_class": "Cross-Court Net",
+          "pred_class": "Net Shot",
+          "count": 18,
+          "pct_of_true": 17.31
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Defensive Block",
+          "count": 18,
+          "pct_of_true": 8.96
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Smash",
+          "count": 17,
+          "pct_of_true": 8.46
+        }
+      ],
+      "confusion_matrix": [
+        [
+          256,
+          0,
+          5,
+          0,
+          0,
+          0,
+          4,
+          0,
+          38,
+          0,
+          0,
+          12
+        ],
+        [
+          0,
+          70,
+          1,
+          0,
+          1,
+          2,
+          12,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          16,
+          1,
+          109,
+          16,
+          15,
+          5,
+          18,
+          2,
+          17,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          426,
+          26,
+          0,
+          1,
+          5,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          4,
+          130,
+          153,
+          3,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          4,
+          43,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          14,
+          24,
+          2,
+          1,
+          2,
+          272,
+          30,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          7,
+          4,
+          1,
+          3,
+          1,
+          27,
+          402,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          31,
+          0,
+          7,
+          0,
+          0,
+          2,
+          1,
+          0,
+          401,
+          0,
+          0,
+          10
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          183,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          7,
+          94,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          5,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          360
+        ]
+      ]
+    },
+    "E3": {
+      "test_loss": 0.467,
+      "test_accuracy": 0.8283,
+      "test_macro_f1": 0.8157,
+      "test_weighted_f1": 0.8247,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.8037,
+          "recall": 0.819,
+          "f1": 0.8113,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.7444,
+          "recall": 0.6442,
+          "f1": 0.6907,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.6903,
+          "recall": 0.5323,
+          "f1": 0.6011,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.7486,
+          "recall": 0.9,
+          "f1": 0.8174,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.7371,
+          "recall": 0.5856,
+          "f1": 0.6527,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.7213,
+          "recall": 0.898,
+          "f1": 0.8,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.8066,
+          "recall": 0.7629,
+          "f1": 0.7841,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.8772,
+          "recall": 0.8989,
+          "f1": 0.8879,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8568,
+          "recall": 0.8739,
+          "f1": 0.8653,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9686,
+          "recall": 0.984,
+          "f1": 0.9763,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 1.0,
+          "recall": 0.9314,
+          "f1": 0.9645,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.9233,
+          "recall": 0.9525,
+          "f1": 0.9377,
+          "support": 379
+        }
+      ],
+      "top_confused_pairs": [
+        {
+          "true_class": "Push",
+          "pred_class": "Lob / Lift",
+          "count": 115,
+          "pct_of_true": 39.38
+        },
+        {
+          "true_class": "Lob / Lift",
+          "pred_class": "Push",
+          "count": 38,
+          "pct_of_true": 8.26
+        },
+        {
+          "true_class": "Drop",
+          "pred_class": "Smash",
+          "count": 36,
+          "pct_of_true": 11.43
+        },
+        {
+          "true_class": "Smash",
+          "pred_class": "Drop",
+          "count": 35,
+          "pct_of_true": 7.74
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Net Shot",
+          "count": 29,
+          "pct_of_true": 8.29
+        },
+        {
+          "true_class": "Net Shot",
+          "pred_class": "Defensive Block",
+          "count": 27,
+          "pct_of_true": 6.07
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Drive",
+          "count": 23,
+          "pct_of_true": 6.57
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Lob / Lift",
+          "count": 20,
+          "pct_of_true": 9.95
+        },
+        {
+          "true_class": "Cross-Court Net",
+          "pred_class": "Net Shot",
+          "count": 19,
+          "pct_of_true": 18.27
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Defensive Block",
+          "count": 17,
+          "pct_of_true": 8.46
+        }
+      ],
+      "confusion_matrix": [
+        [
+          258,
+          0,
+          3,
+          0,
+          0,
+          0,
+          3,
+          0,
+          36,
+          0,
+          0,
+          15
+        ],
+        [
+          0,
+          67,
+          1,
+          0,
+          2,
+          2,
+          13,
+          19,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          0,
+          107,
+          20,
+          13,
+          7,
+          17,
+          2,
+          17,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          1,
+          414,
+          38,
+          1,
+          1,
+          3,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          4,
+          115,
+          171,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          2,
+          44,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          9,
+          15,
+          23,
+          1,
+          2,
+          2,
+          267,
+          29,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          3,
+          1,
+          3,
+          3,
+          27,
+          400,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          35,
+          0,
+          9,
+          0,
+          1,
+          1,
+          1,
+          0,
+          395,
+          0,
+          0,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          185,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          6,
+          95,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          2,
+          0,
+          0,
+          1,
+          0,
+          10,
+          0,
+          0,
+          361
+        ]
+      ]
+    },
+    "E4": {
+      "test_loss": 0.4585,
+      "test_accuracy": 0.8403,
+      "test_macro_f1": 0.8309,
+      "test_weighted_f1": 0.8377,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.8328,
+          "recall": 0.8063,
+          "f1": 0.8194,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.7312,
+          "recall": 0.6538,
+          "f1": 0.6904,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.78,
+          "recall": 0.5821,
+          "f1": 0.6667,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.7763,
+          "recall": 0.8674,
+          "f1": 0.8193,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.7326,
+          "recall": 0.6473,
+          "f1": 0.6873,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.7258,
+          "recall": 0.9184,
+          "f1": 0.8108,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.8198,
+          "recall": 0.78,
+          "f1": 0.7994,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.8712,
+          "recall": 0.9124,
+          "f1": 0.8913,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8408,
+          "recall": 0.9115,
+          "f1": 0.8747,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9843,
+          "recall": 1.0,
+          "f1": 0.9921,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 1.0,
+          "recall": 0.9608,
+          "f1": 0.98,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.9416,
+          "recall": 0.9367,
+          "f1": 0.9392,
+          "support": 379
+        }
+      ],
+      "top_confused_pairs": [
+        {
+          "true_class": "Push",
+          "pred_class": "Lob / Lift",
+          "count": 96,
+          "pct_of_true": 32.88
+        },
+        {
+          "true_class": "Lob / Lift",
+          "pred_class": "Push",
+          "count": 51,
+          "pct_of_true": 11.09
+        },
+        {
+          "true_class": "Drop",
+          "pred_class": "Smash",
+          "count": 45,
+          "pct_of_true": 14.29
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Net Shot",
+          "count": 32,
+          "pct_of_true": 9.14
+        },
+        {
+          "true_class": "Smash",
+          "pred_class": "Drop",
+          "count": 25,
+          "pct_of_true": 5.53
+        },
+        {
+          "true_class": "Net Shot",
+          "pred_class": "Defensive Block",
+          "count": 21,
+          "pct_of_true": 4.72
+        },
+        {
+          "true_class": "Cross-Court Net",
+          "pred_class": "Net Shot",
+          "count": 19,
+          "pct_of_true": 18.27
+        },
+        {
+          "true_class": "Drive",
+          "pred_class": "Defensive Block",
+          "count": 17,
+          "pct_of_true": 8.46
+        },
+        {
+          "true_class": "Defensive Block",
+          "pred_class": "Cross-Court Net",
+          "count": 16,
+          "pct_of_true": 4.57
+        },
+        {
+          "true_class": "Clear",
+          "pred_class": "Smash",
+          "count": 16,
+          "pct_of_true": 4.22
+        }
+      ],
+      "confusion_matrix": [
+        [
+          254,
+          0,
+          5,
+          0,
+          0,
+          0,
+          2,
+          0,
+          45,
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          68,
+          0,
+          0,
+          0,
+          3,
+          14,
+          19,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          1,
+          117,
+          14,
+          12,
+          6,
+          17,
+          1,
+          15,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          399,
+          51,
+          1,
+          2,
+          5,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          4,
+          96,
+          189,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          1,
+          45,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          16,
+          15,
+          2,
+          3,
+          1,
+          273,
+          32,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          8,
+          3,
+          1,
+          2,
+          3,
+          21,
+          406,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          25,
+          0,
+          4,
+          0,
+          0,
+          2,
+          1,
+          0,
+          412,
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          188,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          98,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          2,
+          0,
+          0,
+          2,
+          0,
+          16,
+          0,
+          0,
+          355
+        ]
+      ]
+    }
+  },
+  "e5_robustness": {
+    "clean_natural": {
+      "label": "Natural\nTest Set",
+      "E2_raw": {
+        "acc": 0.8298,
+        "macro_f1": 0.8166
+      },
+      "E3_linear": {
+        "acc": 0.8283,
+        "macro_f1": 0.8157
+      },
+      "E4_proposed": {
+        "acc": 0.8403,
+        "macro_f1": 0.8309
+      }
+    },
+    "blackout_30": {
+      "label": "30% Bad-Light\nBlackout",
+      "E2_raw": {
+        "acc": 0.7977,
+        "macro_f1": 0.7826
+      },
+      "E3_linear": {
+        "acc": 0.8073,
+        "macro_f1": 0.7943
+      },
+      "E4_proposed": {
+        "acc": 0.8337,
+        "macro_f1": 0.8252
+      }
+    },
+    "blackout_50": {
+      "label": "50% Bad-Light\nBlackout",
+      "E2_raw": {
+        "acc": 0.7645,
+        "macro_f1": 0.7534
+      },
+      "E3_linear": {
+        "acc": 0.7723,
+        "macro_f1": 0.7606
+      },
+      "E4_proposed": {
+        "acc": 0.822,
+        "macro_f1": 0.808
+      }
+    },
+    "blackout_70": {
+      "label": "70% Bad-Light\nBlackout",
+      "E2_raw": {
+        "acc": 0.7057,
+        "macro_f1": 0.6925
+      },
+      "E3_linear": {
+        "acc": 0.7054,
+        "macro_f1": 0.6889
+      },
+      "E4_proposed": {
+        "acc": 0.8181,
+        "macro_f1": 0.8092
+      }
+    },
+    "slow_10fps": {
+      "label": "Slow Video\n(10 FPS)",
+      "E2_raw": {
+        "acc": 0.6979,
+        "macro_f1": 0.6651
+      },
+      "E3_linear": {
+        "acc": 0.7465,
+        "macro_f1": 0.7272
+      },
+      "E4_proposed": {
+        "acc": 0.8268,
+        "macro_f1": 0.815
+      }
+    },
+    "blackout50_jitter": {
+      "label": "50% Blackout\n+ Jitter",
+      "E2_raw": {
+        "acc": 0.727,
+        "macro_f1": 0.7085
+      },
+      "E3_linear": {
+        "acc": 0.748,
+        "macro_f1": 0.7324
+      },
+      "E4_proposed": {
+        "acc": 0.8241,
+        "macro_f1": 0.8126
+      }
+    }
+  }
+}

@@ -1,0 +1,552 @@
+{
+  "video": "real_match.mp4",
+  "segment_sec": [
+    35.0,
+    80.0
+  ],
+  "frames_processed": 1348,
+  "perception_stats": {
+    "top_player_pose_pct": 24.33,
+    "bottom_player_pose_pct": 99.41,
+    "both_players_pose_pct": 24.26,
+    "raw_shuttle_coverage_pct": 84.72,
+    "raw_shuttle_missing_pct": 15.28,
+    "top_player_y_median_raw": 0.5469,
+    "bottom_player_y_median_raw": 0.7749,
+    "shuttleset_reference_y": {
+      "top_median": 0.23,
+      "bottom_median": 0.79
+    }
+  },
+  "prediction_summary": {
+    "num_detected_events": 20,
+    "agreement_E0_vs_E4_direct_pct": 20.0,
+    "agreement_E0_vs_E4_calibrated_pct": 15.0,
+    "agreement_E4_direct_vs_calibrated_pct": 50.0,
+    "mean_conf_E0": 0.6302,
+    "mean_conf_E4_direct": 0.6311,
+    "mean_conf_E4_calibrated": 0.542
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "timestamp_sec": 35.8,
+      "frame_offset": 24,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.1919,
+      "raw_shuttle_obs_frames": 12,
+      "E0_pred": "Lob / Lift",
+      "E0_conf": 0.6987,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.5563,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.6485,
+      "E4_direct_gates": [
+        0.281,
+        0.328,
+        0.384
+      ],
+      "E4_cal_gates": [
+        0.283,
+        0.365,
+        0.385
+      ],
+      "top_pos_y_raw": 0.555,
+      "bot_pos_y_raw": 0.7
+    },
+    {
+      "event_id": 2,
+      "timestamp_sec": 37.57,
+      "frame_offset": 77,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1056,
+      "raw_shuttle_obs_frames": 20,
+      "E0_pred": "Defensive Block",
+      "E0_conf": 0.5164,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.5245,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.6868,
+      "E4_direct_gates": [
+        0.205,
+        0.219,
+        0.372
+      ],
+      "E4_cal_gates": [
+        0.193,
+        0.205,
+        0.377
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.653
+    },
+    {
+      "event_id": 3,
+      "timestamp_sec": 38.94,
+      "frame_offset": 118,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.1365,
+      "raw_shuttle_obs_frames": 26,
+      "E0_pred": "Smash",
+      "E0_conf": 0.3141,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.831,
+      "E4_cal_pred": "Defensive Block",
+      "E4_cal_conf": 0.7699,
+      "E4_direct_gates": [
+        0.34,
+        0.334,
+        0.393
+      ],
+      "E4_cal_gates": [
+        0.338,
+        0.361,
+        0.427
+      ],
+      "top_pos_y_raw": 0.525,
+      "bot_pos_y_raw": 0.748
+    },
+    {
+      "event_id": 4,
+      "timestamp_sec": 41.77,
+      "frame_offset": 203,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.242,
+      "raw_shuttle_obs_frames": 22,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.354,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.6568,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.6173,
+      "E4_direct_gates": [
+        0.248,
+        0.2,
+        0.412
+      ],
+      "E4_cal_gates": [
+        0.251,
+        0.247,
+        0.416
+      ],
+      "top_pos_y_raw": 0.545,
+      "bot_pos_y_raw": 0.765
+    },
+    {
+      "event_id": 5,
+      "timestamp_sec": 43.98,
+      "frame_offset": 269,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.1046,
+      "raw_shuttle_obs_frames": 30,
+      "E0_pred": "Drop",
+      "E0_conf": 0.6389,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.9956,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.9947,
+      "E4_direct_gates": [
+        0.256,
+        0.316,
+        0.425
+      ],
+      "E4_cal_gates": [
+        0.276,
+        0.358,
+        0.378
+      ],
+      "top_pos_y_raw": 0.586,
+      "bot_pos_y_raw": 0.746
+    },
+    {
+      "event_id": 6,
+      "timestamp_sec": 45.75,
+      "frame_offset": 322,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.0919,
+      "raw_shuttle_obs_frames": 30,
+      "E0_pred": "Cross-Court Net",
+      "E0_conf": 0.5158,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.6671,
+      "E4_cal_pred": "Clear",
+      "E4_cal_conf": 0.3367,
+      "E4_direct_gates": [
+        0.146,
+        0.133,
+        0.271
+      ],
+      "E4_cal_gates": [
+        0.135,
+        0.134,
+        0.266
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.85
+    },
+    {
+      "event_id": 7,
+      "timestamp_sec": 47.65,
+      "frame_offset": 379,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.1284,
+      "raw_shuttle_obs_frames": 21,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.9497,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.6649,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.6554,
+      "E4_direct_gates": [
+        0.385,
+        0.442,
+        0.488
+      ],
+      "E4_cal_gates": [
+        0.389,
+        0.438,
+        0.545
+      ],
+      "top_pos_y_raw": 0.543,
+      "bot_pos_y_raw": 0.747
+    },
+    {
+      "event_id": 8,
+      "timestamp_sec": 51.32,
+      "frame_offset": 489,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.2449,
+      "raw_shuttle_obs_frames": 22,
+      "E0_pred": "Smash",
+      "E0_conf": 0.2418,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.4552,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.3578,
+      "E4_direct_gates": [
+        0.219,
+        0.174,
+        0.335
+      ],
+      "E4_cal_gates": [
+        0.224,
+        0.215,
+        0.352
+      ],
+      "top_pos_y_raw": 0.548,
+      "bot_pos_y_raw": 0.827
+    },
+    {
+      "event_id": 9,
+      "timestamp_sec": 54.16,
+      "frame_offset": 574,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1839,
+      "raw_shuttle_obs_frames": 25,
+      "E0_pred": "Defensive Block",
+      "E0_conf": 0.4656,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.869,
+      "E4_cal_pred": "Defensive Block",
+      "E4_cal_conf": 0.8843,
+      "E4_direct_gates": [
+        0.184,
+        0.084,
+        0.274
+      ],
+      "E4_cal_gates": [
+        0.186,
+        0.104,
+        0.274
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.982
+    },
+    {
+      "event_id": 10,
+      "timestamp_sec": 55.83,
+      "frame_offset": 624,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.2768,
+      "raw_shuttle_obs_frames": 17,
+      "E0_pred": "Smash",
+      "E0_conf": 0.9764,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.8255,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.5588,
+      "E4_direct_gates": [
+        0.134,
+        0.139,
+        0.37
+      ],
+      "E4_cal_gates": [
+        0.146,
+        0.161,
+        0.355
+      ],
+      "top_pos_y_raw": 0.549,
+      "bot_pos_y_raw": 0.687
+    },
+    {
+      "event_id": 11,
+      "timestamp_sec": 57.99,
+      "frame_offset": 689,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.0767,
+      "raw_shuttle_obs_frames": 28,
+      "E0_pred": "Net Shot",
+      "E0_conf": 0.8039,
+      "E4_direct_pred": "Lob / Lift",
+      "E4_direct_conf": 0.4636,
+      "E4_cal_pred": "Lob / Lift",
+      "E4_cal_conf": 0.4825,
+      "E4_direct_gates": [
+        0.265,
+        0.297,
+        0.494
+      ],
+      "E4_cal_gates": [
+        0.288,
+        0.34,
+        0.496
+      ],
+      "top_pos_y_raw": 0.531,
+      "bot_pos_y_raw": 0.672
+    },
+    {
+      "event_id": 12,
+      "timestamp_sec": 59.63,
+      "frame_offset": 738,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1659,
+      "raw_shuttle_obs_frames": 24,
+      "E0_pred": "Smash",
+      "E0_conf": 0.7106,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.4316,
+      "E4_cal_pred": "Lob / Lift",
+      "E4_cal_conf": 0.3878,
+      "E4_direct_gates": [
+        0.277,
+        0.263,
+        0.415
+      ],
+      "E4_cal_gates": [
+        0.289,
+        0.292,
+        0.413
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.698
+    },
+    {
+      "event_id": 13,
+      "timestamp_sec": 64.44,
+      "frame_offset": 882,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.1692,
+      "raw_shuttle_obs_frames": 25,
+      "E0_pred": "Smash",
+      "E0_conf": 0.7363,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.8652,
+      "E4_cal_pred": "Net Kill",
+      "E4_cal_conf": 0.773,
+      "E4_direct_gates": [
+        0.182,
+        0.21,
+        0.43
+      ],
+      "E4_cal_gates": [
+        0.202,
+        0.246,
+        0.429
+      ],
+      "top_pos_y_raw": 0.545,
+      "bot_pos_y_raw": 0.754
+    },
+    {
+      "event_id": 14,
+      "timestamp_sec": 66.37,
+      "frame_offset": 940,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.111,
+      "raw_shuttle_obs_frames": 20,
+      "E0_pred": "Defensive Block",
+      "E0_conf": 0.6507,
+      "E4_direct_pred": "Smash",
+      "E4_direct_conf": 0.5711,
+      "E4_cal_pred": "Clear",
+      "E4_cal_conf": 0.2575,
+      "E4_direct_gates": [
+        0.181,
+        0.058,
+        0.243
+      ],
+      "E4_cal_gates": [
+        0.181,
+        0.077,
+        0.233
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.866
+    },
+    {
+      "event_id": 15,
+      "timestamp_sec": 68.57,
+      "frame_offset": 1006,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1034,
+      "raw_shuttle_obs_frames": 24,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.7998,
+      "E4_direct_pred": "Smash",
+      "E4_direct_conf": 0.4891,
+      "E4_cal_pred": "Smash",
+      "E4_cal_conf": 0.4837,
+      "E4_direct_gates": [
+        0.156,
+        0.171,
+        0.304
+      ],
+      "E4_cal_gates": [
+        0.157,
+        0.177,
+        0.29
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.805
+    },
+    {
+      "event_id": 16,
+      "timestamp_sec": 70.64,
+      "frame_offset": 1068,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1301,
+      "raw_shuttle_obs_frames": 26,
+      "E0_pred": "Net Shot",
+      "E0_conf": 0.8664,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.416,
+      "E4_cal_pred": "Smash",
+      "E4_cal_conf": 0.7002,
+      "E4_direct_gates": [
+        0.157,
+        0.163,
+        0.365
+      ],
+      "E4_cal_gates": [
+        0.146,
+        0.152,
+        0.353
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.753
+    },
+    {
+      "event_id": 17,
+      "timestamp_sec": 71.78,
+      "frame_offset": 1102,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1187,
+      "raw_shuttle_obs_frames": 28,
+      "E0_pred": "Net Shot",
+      "E0_conf": 0.6417,
+      "E4_direct_pred": "Net Kill",
+      "E4_direct_conf": 0.5277,
+      "E4_cal_pred": "Clear",
+      "E4_cal_conf": 0.3493,
+      "E4_direct_gates": [
+        0.202,
+        0.134,
+        0.363
+      ],
+      "E4_cal_gates": [
+        0.198,
+        0.157,
+        0.359
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.73
+    },
+    {
+      "event_id": 18,
+      "timestamp_sec": 72.85,
+      "frame_offset": 1134,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.1133,
+      "raw_shuttle_obs_frames": 30,
+      "E0_pred": "Net Shot",
+      "E0_conf": 0.8772,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.6355,
+      "E4_cal_pred": "Clear",
+      "E4_cal_conf": 0.1851,
+      "E4_direct_gates": [
+        0.23,
+        0.185,
+        0.385
+      ],
+      "E4_cal_gates": [
+        0.209,
+        0.193,
+        0.408
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.773
+    },
+    {
+      "event_id": 19,
+      "timestamp_sec": 74.28,
+      "frame_offset": 1177,
+      "active_player": "Top (P0)",
+      "swing_impulse": 0.1086,
+      "raw_shuttle_obs_frames": 26,
+      "E0_pred": "Lob / Lift",
+      "E0_conf": 0.589,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.4952,
+      "E4_cal_pred": "Clear",
+      "E4_cal_conf": 0.2367,
+      "E4_direct_gates": [
+        0.225,
+        0.108,
+        0.342
+      ],
+      "E4_cal_gates": [
+        0.226,
+        0.156,
+        0.311
+      ],
+      "top_pos_y_raw": 0.535,
+      "bot_pos_y_raw": 0.798
+    },
+    {
+      "event_id": 20,
+      "timestamp_sec": 78.49,
+      "frame_offset": 1303,
+      "active_player": "Bottom (P1)",
+      "swing_impulse": 0.2028,
+      "raw_shuttle_obs_frames": 29,
+      "E0_pred": "Defensive Block",
+      "E0_conf": 0.2563,
+      "E4_direct_pred": "Defensive Block",
+      "E4_direct_conf": 0.6817,
+      "E4_cal_pred": "Smash",
+      "E4_cal_conf": 0.4744,
+      "E4_direct_gates": [
+        0.21,
+        0.136,
+        0.286
+      ],
+      "E4_cal_gates": [
+        0.195,
+        0.14,
+        0.347
+      ],
+      "top_pos_y_raw": null,
+      "bot_pos_y_raw": 0.898
+    }
+  ]
+}
