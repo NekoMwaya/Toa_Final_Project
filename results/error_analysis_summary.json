@@ -1,0 +1,377 @@
+{
+  "selected_final_model": "E4 (MultiModalBadmintonNet + Stage A PoseGuidedShuttleInpainter)",
+  "selection_criterion": "Highest validation Macro-F1 (82.17%) and validation Accuracy (83.47%) on 5-match val split; zero test-set peeking.",
+  "headline_holdout_comparison": {
+    "E0_baseline": {
+      "acc": 0.777,
+      "macro_f1": 0.7554,
+      "ce": 0.642
+    },
+    "E4_selected": {
+      "acc": 0.8403,
+      "macro_f1": 0.8309,
+      "ce": 0.4585
+    },
+    "E6_debiased": {
+      "acc": 0.8232,
+      "macro_f1": 0.8122,
+      "ce": 0.4982
+    },
+    "E7_bilstm": {
+      "acc": 0.8304,
+      "macro_f1": 0.8165,
+      "ce": 0.4447
+    },
+    "E8_transformer": {
+      "acc": 0.828,
+      "macro_f1": 0.8151,
+      "ce": 0.4809
+    }
+  },
+  "per_class_f1_gains_sorted": [
+    {
+      "class_name": "Net Kill",
+      "support": 49,
+      "e0_f1": 0.6465,
+      "e4_f1": 0.8108,
+      "delta_f1_pct": 16.43,
+      "e4_precision": 0.7258,
+      "e4_recall": 0.9184,
+      "e4_r_minus_p": 0.1926
+    },
+    {
+      "class_name": "Cross-Court Net",
+      "support": 104,
+      "e0_f1": 0.5464,
+      "e4_f1": 0.6904,
+      "delta_f1_pct": 14.4,
+      "e4_precision": 0.7312,
+      "e4_recall": 0.6538,
+      "e4_r_minus_p": -0.0774
+    },
+    {
+      "class_name": "Push",
+      "support": 292,
+      "e0_f1": 0.5474,
+      "e4_f1": 0.6873,
+      "delta_f1_pct": 13.99,
+      "e4_precision": 0.7326,
+      "e4_recall": 0.6473,
+      "e4_r_minus_p": -0.0853
+    },
+    {
+      "class_name": "Drive",
+      "support": 201,
+      "e0_f1": 0.5476,
+      "e4_f1": 0.6667,
+      "delta_f1_pct": 11.91,
+      "e4_precision": 0.78,
+      "e4_recall": 0.5821,
+      "e4_r_minus_p": -0.1979
+    },
+    {
+      "class_name": "Lob / Lift",
+      "support": 460,
+      "e0_f1": 0.738,
+      "e4_f1": 0.8193,
+      "delta_f1_pct": 8.13,
+      "e4_precision": 0.7763,
+      "e4_recall": 0.8674,
+      "e4_r_minus_p": 0.0911
+    },
+    {
+      "class_name": "Clear",
+      "support": 379,
+      "e0_f1": 0.8852,
+      "e4_f1": 0.9392,
+      "delta_f1_pct": 5.4,
+      "e4_precision": 0.9416,
+      "e4_recall": 0.9367,
+      "e4_r_minus_p": -0.0049
+    },
+    {
+      "class_name": "Smash",
+      "support": 452,
+      "e0_f1": 0.8304,
+      "e4_f1": 0.8747,
+      "delta_f1_pct": 4.43,
+      "e4_precision": 0.8408,
+      "e4_recall": 0.9115,
+      "e4_r_minus_p": 0.0707
+    },
+    {
+      "class_name": "Net Shot",
+      "support": 445,
+      "e0_f1": 0.8491,
+      "e4_f1": 0.8913,
+      "delta_f1_pct": 4.22,
+      "e4_precision": 0.8712,
+      "e4_recall": 0.9124,
+      "e4_r_minus_p": 0.0412
+    },
+    {
+      "class_name": "Drop",
+      "support": 315,
+      "e0_f1": 0.7806,
+      "e4_f1": 0.8194,
+      "delta_f1_pct": 3.88,
+      "e4_precision": 0.8328,
+      "e4_recall": 0.8063,
+      "e4_r_minus_p": -0.0265
+    },
+    {
+      "class_name": "Defensive Block",
+      "support": 350,
+      "e0_f1": 0.7626,
+      "e4_f1": 0.7994,
+      "delta_f1_pct": 3.68,
+      "e4_precision": 0.8198,
+      "e4_recall": 0.78,
+      "e4_r_minus_p": -0.0398
+    },
+    {
+      "class_name": "Long Serve",
+      "support": 102,
+      "e0_f1": 0.9543,
+      "e4_f1": 0.98,
+      "delta_f1_pct": 2.57,
+      "e4_precision": 1.0,
+      "e4_recall": 0.9608,
+      "e4_r_minus_p": -0.0392
+    },
+    {
+      "class_name": "Short Serve",
+      "support": 188,
+      "e0_f1": 0.9766,
+      "e4_f1": 0.9921,
+      "delta_f1_pct": 1.55,
+      "e4_precision": 0.9843,
+      "e4_recall": 1.0,
+      "e4_r_minus_p": 0.0157
+    }
+  ],
+  "e0_top_confused_pairs": [
+    {
+      "true_class": "Push",
+      "pred_class": "Lob / Lift",
+      "count": 123,
+      "pct_of_true": 42.12
+    },
+    {
+      "true_class": "Lob / Lift",
+      "pred_class": "Push",
+      "count": 71,
+      "pct_of_true": 15.43
+    },
+    {
+      "true_class": "Smash",
+      "pred_class": "Drop",
+      "count": 44,
+      "pct_of_true": 9.73
+    },
+    {
+      "true_class": "Drop",
+      "pred_class": "Smash",
+      "count": 37,
+      "pct_of_true": 11.75
+    },
+    {
+      "true_class": "Defensive Block",
+      "pred_class": "Net Shot",
+      "count": 33,
+      "pct_of_true": 9.43
+    },
+    {
+      "true_class": "Cross-Court Net",
+      "pred_class": "Net Shot",
+      "count": 28,
+      "pct_of_true": 26.92
+    },
+    {
+      "true_class": "Drive",
+      "pred_class": "Push",
+      "count": 24,
+      "pct_of_true": 11.94
+    },
+    {
+      "true_class": "Drive",
+      "pred_class": "Lob / Lift",
+      "count": 21,
+      "pct_of_true": 10.45
+    }
+  ],
+  "e4_top_confused_pairs": [
+    {
+      "true_class": "Push",
+      "pred_class": "Lob / Lift",
+      "count": 96,
+      "pct_of_true": 32.88
+    },
+    {
+      "true_class": "Lob / Lift",
+      "pred_class": "Push",
+      "count": 51,
+      "pct_of_true": 11.09
+    },
+    {
+      "true_class": "Drop",
+      "pred_class": "Smash",
+      "count": 45,
+      "pct_of_true": 14.29
+    },
+    {
+      "true_class": "Defensive Block",
+      "pred_class": "Net Shot",
+      "count": 32,
+      "pct_of_true": 9.14
+    },
+    {
+      "true_class": "Smash",
+      "pred_class": "Drop",
+      "count": 25,
+      "pct_of_true": 5.53
+    },
+    {
+      "true_class": "Net Shot",
+      "pred_class": "Defensive Block",
+      "count": 21,
+      "pct_of_true": 4.72
+    },
+    {
+      "true_class": "Cross-Court Net",
+      "pred_class": "Net Shot",
+      "count": 19,
+      "pct_of_true": 18.27
+    },
+    {
+      "true_class": "Drive",
+      "pred_class": "Defensive Block",
+      "count": 17,
+      "pct_of_true": 8.46
+    }
+  ],
+  "real_video_zero_shot_domain_shift": {
+    "version": "v6_physics_guarded_out_of_view_real_match",
+    "video": "real_match.mp4",
+    "active_rally_events": 19,
+    "stage_a_direct_coverage_pct": 33.61,
+    "stage_a_bridged_coverage_pct": 43.55,
+    "net_kill_bias_by_model_pct": {
+      "E0": 47.4,
+      "E4": 63.2,
+      "E6": 10.5,
+      "E7": 31.6,
+      "E8": 42.1
+    },
+    "unique_classes_by_model": {
+      "E0": 6,
+      "E4": 5,
+      "E6": 8,
+      "E7": 6,
+      "E8": 6
+    },
+    "key_takeaway": "Under amateur chest-height camera angle shift (vs. broadcast overhead ShuttleSet) across 19 active rally events (v6 physics-guarded tracker), E4 over-predicts Net Kill on 63.2% of strokes; E6 (Camera-Elevation Augmentation + Validation Prior Debiasing) cuts Net Kill predictions to 10.5% across 8 diverse stroke classes."
+  },
+  "curated_case_studies": [
+    {
+      "file": "01_push_baseline_fail_ours_pass.npz",
+      "clip_name": "Top_\u63a8\u7403/39_3_10_14",
+      "match_id": 39,
+      "true_label": "Push",
+      "true_class_id": 4,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Lob / Lift",
+      "proposed_e4_pred": "Push"
+    },
+    {
+      "file": "02_crosscourt_baseline_fail_ours_pass.npz",
+      "clip_name": "Top_\u52fe\u7403/40_2_10_8",
+      "match_id": 40,
+      "true_label": "Cross-Court Net",
+      "true_class_id": 1,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Net Shot",
+      "proposed_e4_pred": "Cross-Court Net"
+    },
+    {
+      "file": "03_smash_baseline_fail_ours_pass.npz",
+      "clip_name": "Bottom_\u6bba\u7403/42_2_34_15",
+      "match_id": 42,
+      "true_label": "Smash",
+      "true_class_id": 8,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Drop",
+      "proposed_e4_pred": "Smash"
+    },
+    {
+      "file": "04_drop_baseline_fail_ours_pass.npz",
+      "clip_name": "Top_\u5207\u7403/40_1_32_18",
+      "match_id": 40,
+      "true_label": "Drop",
+      "true_class_id": 0,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Smash",
+      "proposed_e4_pred": "Drop"
+    },
+    {
+      "file": "05_drive_baseline_fail_ours_pass.npz",
+      "clip_name": "Bottom_\u5e73\u7403/43_1_19_5",
+      "match_id": 43,
+      "true_label": "Drive",
+      "true_class_id": 2,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Clear",
+      "proposed_e4_pred": "Drive"
+    },
+    {
+      "file": "06_real_dropout_push_recovery.npz",
+      "clip_name": "Top_\u63a8\u7403/39_2_29_3",
+      "match_id": 39,
+      "true_label": "Push",
+      "true_class_id": 4,
+      "observed_shuttle_frames": 16,
+      "baseline_e0_pred": "Push",
+      "proposed_e4_pred": "Push"
+    },
+    {
+      "file": "07_real_dropout_smash_recovery.npz",
+      "clip_name": "Top_\u6bba\u7403/44_3_3_2",
+      "match_id": 44,
+      "true_label": "Smash",
+      "true_class_id": 8,
+      "observed_shuttle_frames": 21,
+      "baseline_e0_pred": "Smash",
+      "proposed_e4_pred": "Smash"
+    },
+    {
+      "file": "08_lob_lift_clean.npz",
+      "clip_name": "Top_\u6311\u7403/42_2_34_6",
+      "match_id": 42,
+      "true_label": "Lob / Lift",
+      "true_class_id": 3,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Lob / Lift",
+      "proposed_e4_pred": "Lob / Lift"
+    },
+    {
+      "file": "09_clear_clean.npz",
+      "clip_name": "Bottom_\u9577\u7403/40_2_7_5",
+      "match_id": 40,
+      "true_label": "Clear",
+      "true_class_id": 11,
+      "observed_shuttle_frames": 30,
+      "baseline_e0_pred": "Clear",
+      "proposed_e4_pred": "Clear"
+    },
+    {
+      "file": "10_hard_error_case.npz",
+      "clip_name": "Bottom_\u63a8\u7403/39_1_15_2",
+      "match_id": 39,
+      "true_label": "Push",
+      "true_class_id": 4,
+      "observed_shuttle_frames": 29,
+      "baseline_e0_pred": "Push",
+      "proposed_e4_pred": "Lob / Lift"
+    }
+  ]
+}

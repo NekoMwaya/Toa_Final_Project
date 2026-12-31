@@ -1,11 +1,21 @@
-# Raw dataset, large videos, ONNX weights & local cache (excluded for GitHub 100 MB limit & licensing)
+# Raw dataset, large videos, ONNX weights, coursework PDF & local cache
 dataset_npy/
 data_cache/
 weights/
+inspiration/
+third_party/
 *.mp4
 *.avi
 *.mov
 *.mkv
+Description of Coursework_Final Assessment.pdf
+Final_Assesment.pdf
+Analysis of PWM modulator in construction of class D amplification (ver2).docx
+ERA222_Group_Presentation.pptx
+ERA222_Slide_by_Slide_Study_Guide.pdf
+*.docx
+~$*
+.streamlit/secrets.toml
 
 # Python / Jupyter artifacts
 __pycache__/

@@ -82,5 +82,33 @@
     "train_time_sec": 2218.03,
     "cpu_latency_ms": 14.8124,
     "notes": "Adds 12 biomechanical + 6 post-impact physics features, synthetic camera-elevation aug, mild loss (power=0.18), AvgPool1d(2), and val-only prior debiasing."
+  },
+  {
+    "exp_id": "E7",
+    "name": "MultiModalBiLSTM (Recurrent Paradigm + Gated Fusion)",
+    "modalities": "Joints+Bio + Pos + Recovered Shuttle+Physics",
+    "params": 781200,
+    "model_size_mb": 2.998,
+    "best_epoch": 12,
+    "best_val_loss": 0.4483,
+    "best_val_acc": 0.8275,
+    "best_val_macro_f1": 0.8153,
+    "train_time_sec": 2250.12,
+    "cpu_latency_ms": 8.1387,
+    "notes": "2-layer Bidirectional LSTM + Temporal Attention on Stage A recovered shuttle + biomechanical/physics streams."
+  },
+  {
+    "exp_id": "E8",
+    "name": "CrossModalBiLSTMTransformer (Cross-Attn + BiLSTM + 2L Transformer)",
+    "modalities": "Joints+Bio + Pos + Recovered Shuttle+Physics",
+    "params": 1071024,
+    "model_size_mb": 4.115,
+    "best_epoch": 8,
+    "best_val_loss": 0.4917,
+    "best_val_acc": 0.8193,
+    "best_val_macro_f1": 0.809,
+    "train_time_sec": 4807.21,
+    "cpu_latency_ms": 8.8875,
+    "notes": "Cross-Modal Shuttle<->Pose Multi-Head Attention + BiLSTM + 2-Layer 4-Head Pre-Norm Transformer Encoder."
   }
 ]

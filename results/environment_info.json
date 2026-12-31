@@ -1,0 +1,24 @@
+{
+  "captured_at": "2026-12-28 23:33:26",
+  "os": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu_model": "AMD Ryzen 5 7520U with Radeon Graphics",
+  "logical_cores": 8,
+  "ram_gb": 15.28,
+  "gpu_cuda_available": false,
+  "gpu_name": "None (CPU-only)",
+  "torch_num_threads": 4,
+  "python_version": "3.13.9",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.0",
+    "matplotlib": "3.11.0",
+    "opencv-python": "5.1.0.95",
+    "pillow": "12.3.0",
+    "onnxruntime": "1.29.0",
+    "streamlit": "1.67.0",
+    "pandas": "3.0.3"
+  }
+}

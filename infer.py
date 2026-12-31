@@ -30,7 +30,13 @@ import torch
 
 from src.baseline_model import Badminton1DCNN
 from src.data_pipeline import STROKE_CLASSES, TARGET_LEN, normalize_joints
-from src.multimodal_model import MultiModalBadmintonNet, build_multimodal_features_np
+from src.multimodal_model import (
+    DebiasedMultiModalNet,
+    MultiModalBadmintonNet,
+    build_debiased_features_np,
+    build_multimodal_features_np,
+)
+from src.sequence_models import CrossModalBiLSTMTransformer, MultiModalBiLSTM
 from src.shuttle_inpainter import (
     PoseGuidedShuttleInpainter,
     build_pose_context_tensor_np,
@@ -73,6 +79,41 @@ class CPUInferencePipeline:
         self.multimodal = MultiModalBadmintonNet(num_classes=len(STROKE_CLASSES))
         self.multimodal.load_state_dict(torch.load(ckpt_dir / "best_multimodal.pt", map_location="cpu", weights_only=True))
         self.multimodal.eval()
+
+        # All Stage B paradigms (E4 Selected Final Model, E6 Debiased, E7 BiLSTM, E8 BiLSTM-Transformer)
+        self.models: Dict[str, torch.nn.Module] = {"E4": self.multimodal}
+        self.model_labels: Dict[str, str] = {"E4": "E4 SE-ResTCN (Selected)"}
+        self.e6_logit_bias: np.ndarray | None = None
+
+        e6_path = ckpt_dir / "best_E6_debiased.pt"
+        if e6_path.exists():
+            m6 = DebiasedMultiModalNet(num_classes=len(STROKE_CLASSES))
+            m6.load_state_dict(torch.load(e6_path, map_location="cpu", weights_only=True))
+            m6.eval()
+            self.models["E6"] = m6
+            self.model_labels["E6"] = "E6 Debiased TCN"
+            bias_path = ckpt_dir / "e6_debias_params.npz"
+            if bias_path.exists():
+                self.e6_logit_bias = np.load(bias_path, allow_pickle=False)["logit_bias"].astype(np.float32)
+
+        e7_path = ckpt_dir / "best_E7_bilstm.pt"
+        if e7_path.exists():
+            m7 = MultiModalBiLSTM(num_classes=len(STROKE_CLASSES))
+            m7.load_state_dict(torch.load(e7_path, map_location="cpu", weights_only=True))
+            m7.eval()
+            self.models["E7"] = m7
+            self.model_labels["E7"] = "E7 BiLSTM"
+
+        e8_path = ckpt_dir / "best_E8_transformer.pt"
+        if e8_path.exists():
+            m8 = CrossModalBiLSTMTransformer(num_classes=len(STROKE_CLASSES))
+            m8.load_state_dict(torch.load(e8_path, map_location="cpu", weights_only=True))
+            m8.eval()
+            self.models["E8"] = m8
+            self.model_labels["E8"] = "E8 BiLSTM-Transformer"
+
+    def available_models(self) -> list[str]:
+        return [k for k in ("E4", "E6", "E7", "E8") if k in self.models]
 
     @staticmethod
     def apply_user_degradation(
@@ -123,8 +164,16 @@ class CPUInferencePipeline:
         slow_fps: int = 30,
         jitter_std: float = 0.0,
         seed: int = 42,
+        model_key: str = "E4",
     ) -> Dict:
-        """Run full Stage A recovery + Stage B multi-modal + E0 baseline comparison strictly on CPU."""
+        """Run full Stage A recovery + Stage B classifier (E4/E7/E8) + E0 baseline comparison strictly on CPU."""
+        if model_key == "auto":
+            model_key = self.available_models()[0]
+        if model_key not in self.models:
+            model_key = "E4"
+        active_model = self.models[model_key]
+        active_label = self.model_labels[model_key]
+
         s_deg, v_sim = self.apply_user_degradation(
             shuttle_gt, vis_gt, blackout_frames=blackout_frames, slow_fps=slow_fps, jitter_std=jitter_std, seed=seed
         )
@@ -157,28 +206,45 @@ class CPUInferencePipeline:
                 obs = v_sim > 0.5
                 s_rec[obs] = s_deg[obs]
 
-            # Stage B: Multi-Modal Gated-Fusion Classification
-            px, cx, sx = build_multimodal_features_np(
-                joints[None], p_fill, pos_vis[None], s_rec[None], v_sim[None],
-                self.stats["joints_mean"], self.stats["joints_std"], raw_zero_mode=False,
-            )
+            # Stage B: Multi-Modal Classification (E4 Selected / E6 Debiased / E7 BiLSTM / E8 BiLSTM-Transformer)
+            if model_key in ("E6", "E7", "E8"):
+                px, cx, sx = build_debiased_features_np(
+                    joints[None], p_fill, pos_vis[None], s_rec[None], v_sim[None],
+                    self.stats["joints_mean"], self.stats["joints_std"], raw_zero_mode=False,
+                )
+            else:
+                px, cx, sx = build_multimodal_features_np(
+                    joints[None], p_fill, pos_vis[None], s_rec[None], v_sim[None],
+                    self.stats["joints_mean"], self.stats["joints_std"], raw_zero_mode=False,
+                )
             t2 = time.perf_counter()
-            e4_logits, extras = self.multimodal(
+            e4_logits, extras = active_model(
                 torch.from_numpy(px), torch.from_numpy(cx), torch.from_numpy(sx), return_extras=True
             )
+            if model_key == "E6" and self.e6_logit_bias is not None:
+                e4_logits = e4_logits + torch.from_numpy(self.e6_logit_bias)[None, :]
             stage_b_ms = (time.perf_counter() - t2) * 1000.0
             e4_probs = torch.softmax(e4_logits, dim=-1).numpy()[0]
 
         lin_metrics = compute_trajectory_metrics(s_linear[None], shuttle_gt[None], vis_gt[None].astype(np.float32), v_sim[None])
         rec_metrics = compute_trajectory_metrics(s_rec[None], shuttle_gt[None], vis_gt[None].astype(np.float32), v_sim[None])
 
+        # Compute recovered shuttle kinematic speed (720p px / frame) for visualization
+        vel = np.zeros_like(s_rec)
+        vel[1:] = s_rec[1:] - s_rec[:-1]
+        vel[0] = vel[1]
+        shuttle_speed_px = np.sqrt((vel[:, 0] * 1280.0) ** 2 + (vel[:, 1] * 720.0) ** 2).astype(np.float32)
+
         return {
+            "model_key": model_key,
+            "model_label": active_label,
             "shuttle_gt": shuttle_gt,
             "vis_gt": vis_gt,
             "shuttle_deg": s_deg,
             "vis_sim": v_sim,
             "shuttle_linear": s_linear,
             "shuttle_recovered": s_rec,
+            "shuttle_speed_px": shuttle_speed_px,
             "pos_filled": p_fill[0],
             "linear_metrics": lin_metrics,
             "recovered_metrics": rec_metrics,
@@ -190,6 +256,7 @@ class CPUInferencePipeline:
             "e4_pred_name": STROKE_CLASSES[int(e4_probs.argmax())],
             "temporal_attn": extras["temporal_attn"].numpy()[0],
             "modality_gates": extras["modality_gates"].numpy()[0],  # (3, 30)
+            "self_attn": extras["self_attn"].numpy()[0] if ("self_attn" in extras and extras["self_attn"] is not None) else None,
             "latency_ms": {
                 "baseline_e0": round(e0_ms, 3),
                 "stage_a_recovery": round(stage_a_ms, 3),
@@ -197,6 +264,35 @@ class CPUInferencePipeline:
                 "total_proposed": round(stage_a_ms + stage_b_ms, 3),
             },
         }
+
+    def run_all_models(
+        self,
+        joints: np.ndarray,
+        pos: np.ndarray,
+        pos_vis: np.ndarray,
+        shuttle_gt: np.ndarray,
+        vis_gt: np.ndarray,
+        blackout_frames: int = 0,
+        slow_fps: int = 30,
+        jitter_std: float = 0.0,
+        seed: int = 42,
+    ) -> Dict[str, Dict]:
+        """Run Stage A once and evaluate E0 + all available Stage B paradigms (E4/E6/E7/E8) on CPU."""
+        out: Dict[str, Dict] = {}
+        for mkey in self.available_models():
+            out[mkey] = self.run(
+                joints=joints,
+                pos=pos,
+                pos_vis=pos_vis,
+                shuttle_gt=shuttle_gt,
+                vis_gt=vis_gt,
+                blackout_frames=blackout_frames,
+                slow_fps=slow_fps,
+                jitter_std=jitter_std,
+                seed=seed,
+                model_key=mkey,
+            )
+        return out
 
 
 def save_inference_figure(res: Dict, joints: np.ndarray, true_label: str, out_path: Path) -> None:
@@ -228,7 +324,7 @@ def save_inference_figure(res: Dict, joints: np.ndarray, true_label: str, out_pa
     top_ids = np.argsort(res["e4_probs"] + res["e0_probs"])[::-1][:5]
     y = np.arange(len(top_ids))
     ax.barh(y + 0.18, res["e0_probs"][top_ids] * 100, 0.34, color="#94a3b8", label=f"E0: {res['e0_pred_name']}")
-    ax.barh(y - 0.18, res["e4_probs"][top_ids] * 100, 0.34, color="#0284c7", label=f"E4: {res['e4_pred_name']}")
+    ax.barh(y - 0.18, res["e4_probs"][top_ids] * 100, 0.34, color="#0284c7", label=f"{res['model_key']}: {res['e4_pred_name']}")
     ax.set_yticks(y)
     ax.set_yticklabels([STROKE_CLASSES[i] for i in top_ids], fontsize=8.5)
     ax.invert_yaxis()
@@ -262,6 +358,8 @@ def save_inference_figure(res: Dict, joints: np.ndarray, true_label: str, out_pa
 def main() -> None:
     parser = argparse.ArgumentParser(description="Zero-retraining CPU inference demo.")
     parser.add_argument("--sample", type=Path, default=None, help="Path to sample .npz clip (default: first sample in sample_inputs/)")
+    parser.add_argument("--model", type=str, default="auto", choices=["auto", "E4", "E6", "E7", "E8"], help="Stage B model paradigm (default: auto -> E4 SE-ResTCN Selected)")
+    parser.add_argument("--all-models", action="store_true", help="Print side-by-side CPU verdict table across E0 + E4/E6/E7/E8")
     parser.add_argument("--blackout-frames", type=int, default=12, help="Simulated bad-lighting blackout burst frames (0..24)")
     parser.add_argument("--slow-fps", type=int, default=15, choices=[10, 15, 30], help="Simulated capture FPS (30, 15, or 10)")
     parser.add_argument("--jitter", type=float, default=0.0, help="Gaussian detector jitter std (e.g. 0.015)")
@@ -288,9 +386,11 @@ def main() -> None:
         blackout_frames=args.blackout_frames,
         slow_fps=args.slow_fps,
         jitter_std=args.jitter,
+        model_key=args.model,
     )
 
     print("=== Zero-Retraining CPU Inference Pipeline ===")
+    print(f"Selected Model    : {res['model_label']} (available: {pipe.available_models()})")
     print(f"Sample Clip       : {sample_path.name} ({clip['clip_name']}, Match {int(clip['match_id'])})")
     print(f"Ground-Truth Class: {true_label}")
     print(f"Simulated Input   : blackout={args.blackout_frames} frames | FPS={args.slow_fps} | jitter={args.jitter}")
@@ -300,11 +400,31 @@ def main() -> None:
     print(f"  Pose-Guided TCN : RMSE={res['recovered_metrics']['masked_rmse']:.5f} ({res['recovered_metrics']['mean_pixel_err_720p']:.2f} px @ 720p)")
     print(f"\n[Stage B — Stroke Classification Comparison]")
     print(f"  E0 Baseline     : {res['e0_pred_name']:<17} ({res['e0_probs'][res['e0_pred_id']]*100:.1f}%)")
-    print(f"  E4 Proposed     : {res['e4_pred_name']:<17} ({res['e4_probs'][res['e4_pred_id']]*100:.1f}%)")
+    print(f"  {res['model_label']:<23} : {res['e4_pred_name']:<17} ({res['e4_probs'][res['e4_pred_id']]*100:.1f}%)")
     g_mean = res["modality_gates"].mean(axis=1)
     print(f"  Mean Gate Weights -> Pose: {g_mean[0]:.2f} | Court: {g_mean[1]:.2f} | Shuttle: {g_mean[2]:.2f}")
     print(f"\n[CPU Inference Latency]")
     print(f"  Stage A Recovery: {res['latency_ms']['stage_a_recovery']:.3f} ms | Stage B Classifier: {res['latency_ms']['stage_b_classifier']:.3f} ms | Total: {res['latency_ms']['total_proposed']:.3f} ms")
+
+    if args.all_models:
+        all_res = pipe.run_all_models(
+            joints=clip["joints"],
+            pos=clip["pos"],
+            pos_vis=clip["pos_vis"],
+            shuttle_gt=clip["shuttle"],
+            vis_gt=clip["shuttle_vis"],
+            blackout_frames=args.blackout_frames,
+            slow_fps=args.slow_fps,
+            jitter_std=args.jitter,
+        )
+        print("\n[All-5 Paradigm Live CPU Arena]")
+        print(f"  {'Model':<26} | {'Prediction':<17} | {'Conf':>6} | {'Match':>5} | {'CPU(ms)':>8}")
+        print("  " + "-" * 74)
+        e0_ok = "PASS" if res["e0_pred_name"] == true_label else "FAIL"
+        print(f"  {'E0 1D-CNN (Baseline)':<26} | {res['e0_pred_name']:<17} | {res['e0_probs'][res['e0_pred_id']]*100:>5.1f}% | {e0_ok:>5} | {res['latency_ms']['baseline_e0']:>8.2f}")
+        for mk, r in all_res.items():
+            ok = "PASS" if r["e4_pred_name"] == true_label else "FAIL"
+            print(f"  {r['model_label']:<26} | {r['e4_pred_name']:<17} | {r['e4_probs'][r['e4_pred_id']]*100:>5.1f}% | {ok:>5} | {r['latency_ms']['total_proposed']:>8.2f}")
 
     save_inference_figure(res, clip["joints"], true_label, args.save_fig)
     print(f"\nSaved visual output to: {args.save_fig}")

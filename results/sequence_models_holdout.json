@@ -1,0 +1,608 @@
+{
+  "E7_BiLSTM": {
+    "params": 781200,
+    "model_size_mb": 2.998,
+    "cpu_latency_ms": 8.1387,
+    "train_time_sec": 2250.12,
+    "holdout": {
+      "test_loss": 0.4447,
+      "test_accuracy": 0.8304,
+      "test_macro_f1": 0.8165,
+      "test_weighted_f1": 0.826,
+      "mean_abs_rp_gap": 0.0869,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.8317,
+          "recall": 0.8,
+          "f1": 0.8155,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.7222,
+          "recall": 0.625,
+          "f1": 0.6701,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.7063,
+          "recall": 0.5025,
+          "f1": 0.5872,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.7541,
+          "recall": 0.8935,
+          "f1": 0.8179,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.7655,
+          "recall": 0.5925,
+          "f1": 0.668,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.7544,
+          "recall": 0.8776,
+          "f1": 0.8113,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.8129,
+          "recall": 0.7571,
+          "f1": 0.784,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.8728,
+          "recall": 0.9101,
+          "f1": 0.8911,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8008,
+          "recall": 0.9248,
+          "f1": 0.8583,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9843,
+          "recall": 1.0,
+          "f1": 0.9921,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 0.97,
+          "recall": 0.951,
+          "f1": 0.9604,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.9541,
+          "recall": 0.9314,
+          "f1": 0.9426,
+          "support": 379
+        }
+      ],
+      "confusion_matrix": [
+        [
+          252,
+          0,
+          2,
+          0,
+          0,
+          0,
+          4,
+          0,
+          50,
+          0,
+          0,
+          7
+        ],
+        [
+          0,
+          65,
+          2,
+          0,
+          2,
+          1,
+          12,
+          22,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          2,
+          101,
+          15,
+          8,
+          7,
+          20,
+          1,
+          30,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          3,
+          411,
+          36,
+          0,
+          2,
+          4,
+          0,
+          0,
+          1,
+          3
+        ],
+        [
+          0,
+          0,
+          2,
+          113,
+          173,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          1,
+          43,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          16,
+          23,
+          2,
+          1,
+          1,
+          265,
+          29,
+          4,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          7,
+          1,
+          2,
+          5,
+          1,
+          21,
+          405,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          26,
+          0,
+          4,
+          0,
+          0,
+          2,
+          1,
+          0,
+          418,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          188,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          97,
+          0
+        ],
+        [
+          2,
+          0,
+          3,
+          2,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          1,
+          353
+        ]
+      ]
+    }
+  },
+  "E8_BiLSTM_Transformer": {
+    "params": 1071024,
+    "model_size_mb": 4.115,
+    "cpu_latency_ms": 8.8875,
+    "train_time_sec": 4807.21,
+    "holdout": {
+      "test_loss": 0.4809,
+      "test_accuracy": 0.828,
+      "test_macro_f1": 0.8151,
+      "test_weighted_f1": 0.8251,
+      "mean_abs_rp_gap": 0.0915,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "Drop",
+          "precision": 0.8587,
+          "recall": 0.7714,
+          "f1": 0.8127,
+          "support": 315
+        },
+        {
+          "class_id": 1,
+          "class_name": "Cross-Court Net",
+          "precision": 0.7182,
+          "recall": 0.7596,
+          "f1": 0.7383,
+          "support": 104
+        },
+        {
+          "class_id": 2,
+          "class_name": "Drive",
+          "precision": 0.6788,
+          "recall": 0.4627,
+          "f1": 0.5503,
+          "support": 201
+        },
+        {
+          "class_id": 3,
+          "class_name": "Lob / Lift",
+          "precision": 0.8307,
+          "recall": 0.8,
+          "f1": 0.8151,
+          "support": 460
+        },
+        {
+          "class_id": 4,
+          "class_name": "Push",
+          "precision": 0.6899,
+          "recall": 0.7466,
+          "f1": 0.7171,
+          "support": 292
+        },
+        {
+          "class_id": 5,
+          "class_name": "Net Kill",
+          "precision": 0.6267,
+          "recall": 0.9592,
+          "f1": 0.7581,
+          "support": 49
+        },
+        {
+          "class_id": 6,
+          "class_name": "Defensive Block",
+          "precision": 0.8196,
+          "recall": 0.74,
+          "f1": 0.7778,
+          "support": 350
+        },
+        {
+          "class_id": 7,
+          "class_name": "Net Shot",
+          "precision": 0.8758,
+          "recall": 0.9034,
+          "f1": 0.8894,
+          "support": 445
+        },
+        {
+          "class_id": 8,
+          "class_name": "Smash",
+          "precision": 0.8,
+          "recall": 0.9115,
+          "f1": 0.8521,
+          "support": 452
+        },
+        {
+          "class_id": 9,
+          "class_name": "Short Serve",
+          "precision": 0.9686,
+          "recall": 0.984,
+          "f1": 0.9763,
+          "support": 188
+        },
+        {
+          "class_id": 10,
+          "class_name": "Long Serve",
+          "precision": 0.9896,
+          "recall": 0.9314,
+          "f1": 0.9596,
+          "support": 102
+        },
+        {
+          "class_id": 11,
+          "class_name": "Clear",
+          "precision": 0.9141,
+          "recall": 0.9551,
+          "f1": 0.9342,
+          "support": 379
+        }
+      ],
+      "confusion_matrix": [
+        [
+          243,
+          1,
+          5,
+          0,
+          0,
+          0,
+          3,
+          0,
+          53,
+          0,
+          0,
+          10
+        ],
+        [
+          0,
+          79,
+          2,
+          0,
+          0,
+          1,
+          12,
+          10,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          93,
+          11,
+          13,
+          10,
+          18,
+          2,
+          36,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          368,
+          80,
+          0,
+          1,
+          5,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          6,
+          59,
+          218,
+          4,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          47,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          14,
+          24,
+          3,
+          2,
+          7,
+          259,
+          31,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          15,
+          0,
+          1,
+          2,
+          2,
+          23,
+          402,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          17,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          412,
+          0,
+          0,
+          19
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          185,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          6,
+          95,
+          0
+        ],
+        [
+          3,
+          0,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          362
+        ]
+      ]
+    }
+  },
+  "e5_stress_comparison": {
+    "blackout_50": {
+      "E4_TCN": {
+        "acc": 0.822,
+        "macro_f1": 0.808
+      },
+      "E7_BiLSTM": {
+        "acc": 0.8229,
+        "macro_f1": 0.8081
+      },
+      "E8_BiLSTM_Transformer": {
+        "acc": 0.8064,
+        "macro_f1": 0.7864
+      }
+    },
+    "blackout_70": {
+      "E4_TCN": {
+        "acc": 0.8181,
+        "macro_f1": 0.8092
+      },
+      "E7_BiLSTM": {
+        "acc": 0.8136,
+        "macro_f1": 0.7994
+      },
+      "E8_BiLSTM_Transformer": {
+        "acc": 0.7938,
+        "macro_f1": 0.7711
+      }
+    },
+    "slow_10fps": {
+      "E4_TCN": {
+        "acc": 0.8268,
+        "macro_f1": 0.815
+      },
+      "E7_BiLSTM": {
+        "acc": 0.8289,
+        "macro_f1": 0.8103
+      },
+      "E8_BiLSTM_Transformer": {
+        "acc": 0.8085,
+        "macro_f1": 0.7888
+      }
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "protocol": {
+    "device": "CPU",
+    "batch_size": 1,
+    "seq_len": 30,
+    "warmup_runs": 20,
+    "timed_runs": 100,
+    "torch_num_threads": 4,
+    "timestamp": "2026-12-28 23:33:29"
+  },
+  "models": {
+    "E0_Baseline_1DCNN": {
+      "exp_id": "E0",
+      "params": 374156,
+      "checkpoint_mb": 1.44,
+      "mean_ms": 2.357,
+      "median_ms": 2.309,
+      "p95_ms": 3.038,
+      "std_ms": 0.442,
+      "peak_py_mem_kb": 1.63
+    },
+    "StageA_ShuttleOnly_TCN": {
+      "exp_id": "StageA-Ablation",
+      "params": 352186,
+      "checkpoint_mb": 1.376,
+      "mean_ms": 6.134,
+      "median_ms": 5.879,
+      "p95_ms": 8.006,
+      "std_ms": 1.261,
+      "peak_py_mem_kb": 2.65
+    },
+    "StageA_PoseGuided_TCN": {
+      "exp_id": "StageA",
+      "params": 592450,
+      "checkpoint_mb": 2.301,
+      "mean_ms": 6.665,
+      "median_ms": 6.631,
+      "p95_ms": 8.081,
+      "std_ms": 0.913,
+      "peak_py_mem_kb": 2.79
+    },
+    "E1_SkeletonUpgradedNet": {
+      "exp_id": "E1",
+      "params": 739341,
+      "checkpoint_mb": 2.854,
+      "mean_ms": 7.355,
+      "median_ms": 6.964,
+      "p95_ms": 10.1,
+      "std_ms": 2.012,
+      "peak_py_mem_kb": 2.65
+    },
+    "E2_MultiModal_Raw": {
+      "exp_id": "E2",
+      "params": 938532,
+      "checkpoint_mb": 3.658,
+      "mean_ms": 13.562,
+      "median_ms": 13.115,
+      "p95_ms": 17.426,
+      "std_ms": 2.073,
+      "peak_py_mem_kb": 3.12
+    },
+    "E3_MultiModal_Linear": {
+      "exp_id": "E3",
+      "params": 938532,
+      "checkpoint_mb": 3.658,
+      "mean_ms": 14.703,
+      "median_ms": 14.424,
+      "p95_ms": 18.615,
+      "std_ms": 2.487,
+      "peak_py_mem_kb": 3.12
+    },
+    "E4_MultiModal_SE_ResTCN": {
+      "exp_id": "E4",
+      "params": 938532,
+      "checkpoint_mb": 3.657,
+      "mean_ms": 14.556,
+      "median_ms": 14.255,
+      "p95_ms": 18.472,
+      "std_ms": 2.008,
+      "peak_py_mem_kb": 3.12
+    },
+    "E6_DebiasedMultiModalNet": {
+      "exp_id": "E6",
+      "params": 815048,
+      "checkpoint_mb": 3.182,
+      "mean_ms": 14.599,
+      "median_ms": 12.944,
+      "p95_ms": 23.664,
+      "std_ms": 6.545,
+      "peak_py_mem_kb": 3.2
+    },
+    "E7_MultiModalBiLSTM": {
+      "exp_id": "E7",
+      "params": 781200,
+      "checkpoint_mb": 2.998,
+      "mean_ms": 6.488,
+      "median_ms": 6.368,
+      "p95_ms": 7.844,
+      "std_ms": 0.786,
+      "peak_py_mem_kb": 2.62
+    },
+    "E8_CrossModalBiLSTMTransformer": {
+      "exp_id": "E8",
+      "params": 1071024,
+      "checkpoint_mb": 4.115,
+      "mean_ms": 7.976,
+      "median_ms": 7.908,
+      "p95_ms": 9.444,
+      "std_ms": 0.737,
+      "peak_py_mem_kb": 4.18
+    }
+  },
+  "end_to_end_pipelines": {
+    "EndToEnd_StageA_plus_E4": {
+      "total_params": 1530982,
+      "total_checkpoint_mb": 5.958,
+      "mean_ms": 21.221,
+      "median_ms": 20.886,
+      "p95_ms": 26.553,
+      "throughput_clips_per_sec": 47.1
+    },
+    "EndToEnd_StageA_plus_E6": {
+      "total_params": 1407498,
+      "total_checkpoint_mb": 5.483,
+      "mean_ms": 21.264,
+      "median_ms": 19.575,
+      "p95_ms": 31.745,
+      "throughput_clips_per_sec": 47.0
+    },
+    "EndToEnd_StageA_plus_E7": {
+      "total_params": 1373650,
+      "total_checkpoint_mb": 5.299,
+      "mean_ms": 13.153,
+      "median_ms": 12.999,
+      "p95_ms": 15.925,
+      "throughput_clips_per_sec": 76.0
+    },
+    "EndToEnd_StageA_plus_E8": {
+      "total_params": 1663474,
+      "total_checkpoint_mb": 6.416,
+      "mean_ms": 14.641,
+      "median_ms": 14.539,
+      "p95_ms": 17.525,
+      "throughput_clips_per_sec": 68.3
+    }
+  }
+}

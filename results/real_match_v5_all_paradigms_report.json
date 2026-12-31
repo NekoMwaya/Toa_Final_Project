@@ -1,0 +1,544 @@
+{
+  "version": "v5_all_5_paradigms_real_match_comparison",
+  "video": "real_match.mp4",
+  "segment_sec": [
+    35.0,
+    80.0
+  ],
+  "frames_processed": 1348,
+  "pose_stats": {
+    "top_p0_pct": 93.18,
+    "bottom_p1_pct": 100.0,
+    "interp_slots": 47
+  },
+  "shuttle_3state_stats": {
+    "total_raw_dot_blobs": 3348,
+    "high_speed_streak_blobs": 1125,
+    "racket_zone_blobs": 632,
+    "accepted_ballistic_tracklets": 84,
+    "fast_smash_tracklets": 22,
+    "peak_tracked_speed_px_per_frame": 253.3,
+    "high_speed_frames_gt55px": 32,
+    "top_fast_moments": [
+      [
+        253.3,
+        948
+      ],
+      [
+        185.4,
+        995
+      ]
+    ],
+    "in_flight_frames": 389,
+    "in_hand_grabbed_frames": 58,
+    "false_mid_rally_held_frames": 0,
+    "active_rally_frames": 719,
+    "total_direct_tracked_frames": 447,
+    "direct_coverage_pct": 33.16,
+    "continuous_stage_a_coverage_pct": 72.55
+  },
+  "prediction_summary": {
+    "active_rally_events": 17,
+    "rejected_idle_swings": 29,
+    "per_model": {
+      "E0": {
+        "class_dist": {
+          "Lob / Lift": 2,
+          "Defensive Block": 2,
+          "Clear": 1,
+          "Net Kill": 8,
+          "Smash": 2,
+          "Net Shot": 2
+        },
+        "unique_classes": 6,
+        "net_kill_count": 8,
+        "net_kill_pct": 47.1,
+        "mean_confidence": 0.5992,
+        "mean_cpu_ms": 3.842
+      },
+      "E4": {
+        "class_dist": {
+          "Net Kill": 12,
+          "Lob / Lift": 1,
+          "Defensive Block": 2,
+          "Clear": 1,
+          "Push": 1
+        },
+        "unique_classes": 5,
+        "net_kill_count": 12,
+        "net_kill_pct": 70.6,
+        "mean_confidence": 0.5999,
+        "mean_cpu_ms": 19.794
+      },
+      "E6": {
+        "class_dist": {
+          "Smash": 4,
+          "Push": 1,
+          "Defensive Block": 2,
+          "Clear": 4,
+          "Lob / Lift": 1,
+          "Net Kill": 3,
+          "Drive": 1,
+          "Net Shot": 1
+        },
+        "unique_classes": 8,
+        "net_kill_count": 3,
+        "net_kill_pct": 17.6,
+        "mean_confidence": 0.6673,
+        "mean_cpu_ms": 16.282
+      },
+      "E7": {
+        "class_dist": {
+          "Net Kill": 9,
+          "Defensive Block": 1,
+          "Clear": 1,
+          "Smash": 4,
+          "Lob / Lift": 1,
+          "Net Shot": 1
+        },
+        "unique_classes": 6,
+        "net_kill_count": 9,
+        "net_kill_pct": 52.9,
+        "mean_confidence": 0.544,
+        "mean_cpu_ms": 20.881
+      },
+      "E8": {
+        "class_dist": {
+          "Drive": 1,
+          "Net Kill": 8,
+          "Defensive Block": 1,
+          "Lob / Lift": 1,
+          "Smash": 5,
+          "Net Shot": 1
+        },
+        "unique_classes": 6,
+        "net_kill_count": 8,
+        "net_kill_pct": 47.1,
+        "mean_confidence": 0.6993,
+        "mean_cpu_ms": 15.885
+      }
+    },
+    "pairwise_agreement": {
+      "E0_vs_E4_pct": 23.5,
+      "E0_vs_E6_pct": 5.9,
+      "E0_vs_E7_pct": 23.5,
+      "E0_vs_E8_pct": 11.8,
+      "E4_vs_E6_pct": 23.5,
+      "E4_vs_E7_pct": 41.2,
+      "E4_vs_E8_pct": 47.1,
+      "E6_vs_E7_pct": 29.4,
+      "E6_vs_E8_pct": 41.2,
+      "E7_vs_E8_pct": 58.8
+    }
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "timestamp_sec": 41.77,
+      "frame_offset": 203,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 8,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.091,
+      "E0_pred": "Lob / Lift",
+      "E0_conf": 0.6123,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.4727,
+      "E6_pred": "Smash",
+      "E6_conf": 0.4792,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.4058,
+      "E8_pred": "Drive",
+      "E8_conf": 0.2192,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.446,
+        0.78,
+        0.395
+      ]
+    },
+    {
+      "event_id": 2,
+      "timestamp_sec": 42.74,
+      "frame_offset": 232,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 30,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.331,
+      "E0_pred": "Defensive Block",
+      "E0_conf": 0.5776,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.981,
+      "E6_pred": "Push",
+      "E6_conf": 0.3683,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.8271,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.9816,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.356,
+        0.891,
+        0.431
+      ]
+    },
+    {
+      "event_id": 3,
+      "timestamp_sec": 43.71,
+      "frame_offset": 261,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 12,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.21,
+      "E0_pred": "Clear",
+      "E0_conf": 0.3683,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.7177,
+      "E6_pred": "Smash",
+      "E6_conf": 0.2191,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.5868,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.295,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.536,
+        0.833,
+        0.274
+      ]
+    },
+    {
+      "event_id": 4,
+      "timestamp_sec": 46.21,
+      "frame_offset": 336,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 6,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.213,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.8466,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.8731,
+      "E6_pred": "Defensive Block",
+      "E6_conf": 0.3829,
+      "E7_pred": "Defensive Block",
+      "E7_conf": 0.538,
+      "E8_pred": "Defensive Block",
+      "E8_conf": 0.6174,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.289,
+        0.913,
+        0.444
+      ]
+    },
+    {
+      "event_id": 5,
+      "timestamp_sec": 50.52,
+      "frame_offset": 465,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 18,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.408,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.6023,
+      "E4_pred": "Lob / Lift",
+      "E4_conf": 0.5194,
+      "E6_pred": "Clear",
+      "E6_conf": 0.9763,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.3748,
+      "E8_pred": "Lob / Lift",
+      "E8_conf": 0.7997,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.373,
+        0.817,
+        0.303
+      ]
+    },
+    {
+      "event_id": 6,
+      "timestamp_sec": 52.29,
+      "frame_offset": 518,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 15,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.61,
+      "E0_pred": "Smash",
+      "E0_conf": 0.3267,
+      "E4_pred": "Defensive Block",
+      "E4_conf": 0.5687,
+      "E6_pred": "Lob / Lift",
+      "E6_conf": 0.4259,
+      "E7_pred": "Clear",
+      "E7_conf": 0.2464,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.449,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.556,
+        0.741,
+        0.371
+      ]
+    },
+    {
+      "event_id": 7,
+      "timestamp_sec": 53.59,
+      "frame_offset": 557,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 9,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.345,
+      "E0_pred": "Net Shot",
+      "E0_conf": 0.558,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.3849,
+      "E6_pred": "Net Kill",
+      "E6_conf": 0.6833,
+      "E7_pred": "Smash",
+      "E7_conf": 0.3013,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.8195,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.402,
+        0.839,
+        0.413
+      ]
+    },
+    {
+      "event_id": 8,
+      "timestamp_sec": 55.02,
+      "frame_offset": 600,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 9,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.098,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.5862,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.7752,
+      "E6_pred": "Smash",
+      "E6_conf": 0.83,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.5001,
+      "E8_pred": "Smash",
+      "E8_conf": 0.2879,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.399,
+        0.835,
+        0.354
+      ]
+    },
+    {
+      "event_id": 9,
+      "timestamp_sec": 57.53,
+      "frame_offset": 675,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 17,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.162,
+      "E0_pred": "Defensive Block",
+      "E0_conf": 0.4875,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.9503,
+      "E6_pred": "Defensive Block",
+      "E6_conf": 0.3788,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.9264,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.9779,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.221,
+        0.906,
+        0.389
+      ]
+    },
+    {
+      "event_id": 10,
+      "timestamp_sec": 58.83,
+      "frame_offset": 714,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 19,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.128,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.4352,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.3998,
+      "E6_pred": "Drive",
+      "E6_conf": 0.4572,
+      "E7_pred": "Lob / Lift",
+      "E7_conf": 0.2856,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.915,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.371,
+        0.825,
+        0.218
+      ]
+    },
+    {
+      "event_id": 11,
+      "timestamp_sec": 61.53,
+      "frame_offset": 795,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 24,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.147,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.8879,
+      "E4_pred": "Defensive Block",
+      "E4_conf": 0.8892,
+      "E6_pred": "Net Shot",
+      "E6_conf": 0.5507,
+      "E7_pred": "Net Shot",
+      "E7_conf": 0.6119,
+      "E8_pred": "Net Shot",
+      "E8_conf": 0.5008,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.4,
+        0.911,
+        0.426
+      ]
+    },
+    {
+      "event_id": 12,
+      "timestamp_sec": 67.07,
+      "frame_offset": 961,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 25,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.552,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.5867,
+      "E4_pred": "Clear",
+      "E4_conf": 0.5972,
+      "E6_pred": "Clear",
+      "E6_conf": 0.9683,
+      "E7_pred": "Smash",
+      "E7_conf": 0.7746,
+      "E8_pred": "Smash",
+      "E8_conf": 0.8407,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.464,
+        0.717,
+        0.301
+      ]
+    },
+    {
+      "event_id": 13,
+      "timestamp_sec": 68.57,
+      "frame_offset": 1006,
+      "active_player": "Bottom (P1)",
+      "in_flight_obs": 20,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.602,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.6757,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.4871,
+      "E6_pred": "Smash",
+      "E6_conf": 0.8468,
+      "E7_pred": "Smash",
+      "E7_conf": 0.6104,
+      "E8_pred": "Smash",
+      "E8_conf": 0.9023,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.511,
+        0.691,
+        0.193
+      ]
+    },
+    {
+      "event_id": 14,
+      "timestamp_sec": 70.64,
+      "frame_offset": 1068,
+      "active_player": "Bottom (P1)",
+      "in_flight_obs": 19,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.458,
+      "E0_pred": "Lob / Lift",
+      "E0_conf": 0.8298,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.5591,
+      "E6_pred": "Net Kill",
+      "E6_conf": 0.9976,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.65,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.9788,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.147,
+        0.931,
+        0.425
+      ]
+    },
+    {
+      "event_id": 15,
+      "timestamp_sec": 71.78,
+      "frame_offset": 1102,
+      "active_player": "Top (P0)",
+      "in_flight_obs": 10,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.597,
+      "E0_pred": "Net Shot",
+      "E0_conf": 0.4837,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.4689,
+      "E6_pred": "Net Kill",
+      "E6_conf": 0.9523,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.4497,
+      "E8_pred": "Net Kill",
+      "E8_conf": 0.9606,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.25,
+        0.901,
+        0.423
+      ]
+    },
+    {
+      "event_id": 16,
+      "timestamp_sec": 77.22,
+      "frame_offset": 1265,
+      "active_player": "Bottom (P1)",
+      "in_flight_obs": 17,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.106,
+      "E0_pred": "Net Kill",
+      "E0_conf": 0.394,
+      "E4_pred": "Push",
+      "E4_conf": 0.3231,
+      "E6_pred": "Clear",
+      "E6_conf": 0.8345,
+      "E7_pred": "Net Kill",
+      "E7_conf": 0.636,
+      "E8_pred": "Smash",
+      "E8_conf": 0.5979,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.469,
+        0.817,
+        0.27
+      ]
+    },
+    {
+      "event_id": 17,
+      "timestamp_sec": 78.49,
+      "frame_offset": 1303,
+      "active_player": "Bottom (P1)",
+      "in_flight_obs": 4,
+      "in_hand_obs": 0,
+      "shuttle_span": 0.261,
+      "E0_pred": "Smash",
+      "E0_conf": 0.9272,
+      "E4_pred": "Net Kill",
+      "E4_conf": 0.231,
+      "E6_pred": "Clear",
+      "E6_conf": 0.9922,
+      "E7_pred": "Smash",
+      "E7_conf": 0.5223,
+      "E8_pred": "Smash",
+      "E8_conf": 0.7453,
+      "E8_mean_gates_pose_court_shuttle": [
+        0.468,
+        0.698,
+        0.38
+      ]
+    }
+  ]
+}

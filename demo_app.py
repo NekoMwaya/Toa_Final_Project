@@ -72,33 +72,43 @@ class HawkEyeDemoApp:
         top = tk.Frame(self.master, bg="#1e293b", padx=12, pady=10)
         top.pack(fill=tk.X)
 
-        tk.Label(top, text="Unseen Test Clip:", fg="#e2e8f0", bg="#1e293b", font=("Segoe UI", 10, "bold")).grid(row=0, column=0, sticky="w")
+        tk.Label(top, text="Clip:", fg="#e2e8f0", bg="#1e293b", font=("Segoe UI", 9, "bold")).grid(row=0, column=0, sticky="w")
         self.sample_var = tk.StringVar(value=self.samples[0].name)
-        combo = ttk.Combobox(top, textvariable=self.sample_var, values=[s.name for s in self.samples], width=40, state="readonly")
-        combo.grid(row=0, column=1, padx=(6, 18))
+        combo = ttk.Combobox(top, textvariable=self.sample_var, values=[s.name for s in self.samples], width=32, state="readonly")
+        combo.grid(row=0, column=1, padx=(4, 10))
         combo.bind("<<ComboboxSelected>>", lambda _e: self._load_selected_sample())
 
-        # Sliders for real-time degradation simulation
-        tk.Label(top, text="Bad-Light Blackout (frames):", fg="#f8fafc", bg="#1e293b", font=("Segoe UI", 9)).grid(row=0, column=2, sticky="e")
-        self.blackout_var = tk.IntVar(value=12)
-        tk.Scale(top, from_=0, to=18, orient=tk.HORIZONTAL, variable=self.blackout_var, length=130,
-                 bg="#1e293b", fg="#38bdf8", highlightthickness=0, command=lambda _v: self._run_inference()).grid(row=0, column=3, padx=(4, 14))
+        # Live Model Paradigm Selector (E8 BiLSTM-Transformer / E7 BiLSTM / E4 ResTCN)
+        avail = self.pipe.available_models()
+        self.model_choices = [self.pipe.model_labels[k] for k in avail]
+        self.label_to_key = {self.pipe.model_labels[k]: k for k in avail}
+        tk.Label(top, text="Model:", fg="#a78bfa", bg="#1e293b", font=("Segoe UI", 9, "bold")).grid(row=0, column=2, sticky="e")
+        self.model_var = tk.StringVar(value=self.model_choices[0])
+        m_box = ttk.Combobox(top, textvariable=self.model_var, values=self.model_choices, width=21, state="readonly")
+        m_box.grid(row=0, column=3, padx=(4, 12))
+        m_box.bind("<<ComboboxSelected>>", lambda _e: self._run_inference())
 
-        tk.Label(top, text="Capture FPS:", fg="#f8fafc", bg="#1e293b", font=("Segoe UI", 9)).grid(row=0, column=4, sticky="e")
+        # Sliders for real-time degradation simulation
+        tk.Label(top, text="Blackout:", fg="#f8fafc", bg="#1e293b", font=("Segoe UI", 9)).grid(row=0, column=4, sticky="e")
+        self.blackout_var = tk.IntVar(value=12)
+        tk.Scale(top, from_=0, to=18, orient=tk.HORIZONTAL, variable=self.blackout_var, length=105,
+                 bg="#1e293b", fg="#38bdf8", highlightthickness=0, command=lambda _v: self._run_inference()).grid(row=0, column=5, padx=(2, 10))
+
+        tk.Label(top, text="FPS:", fg="#f8fafc", bg="#1e293b", font=("Segoe UI", 9)).grid(row=0, column=6, sticky="e")
         self.fps_var = tk.IntVar(value=15)
-        fps_box = ttk.Combobox(top, textvariable=self.fps_var, values=[30, 15, 10], width=5, state="readonly")
-        fps_box.grid(row=0, column=5, padx=(4, 14))
+        fps_box = ttk.Combobox(top, textvariable=self.fps_var, values=[30, 15, 10], width=4, state="readonly")
+        fps_box.grid(row=0, column=7, padx=(2, 10))
         fps_box.bind("<<ComboboxSelected>>", lambda _e: self._run_inference())
 
-        tk.Label(top, text="Detector Noise:", fg="#f8fafc", bg="#1e293b", font=("Segoe UI", 9)).grid(row=0, column=6, sticky="e")
+        tk.Label(top, text="Noise:", fg="#f8fafc", bg="#1e293b", font=("Segoe UI", 9)).grid(row=0, column=8, sticky="e")
         self.jitter_var = tk.DoubleVar(value=0.0)
-        tk.Scale(top, from_=0.0, to=0.03, resolution=0.005, orient=tk.HORIZONTAL, variable=self.jitter_var, length=110,
-                 bg="#1e293b", fg="#fb923c", highlightthickness=0, command=lambda _v: self._run_inference()).grid(row=0, column=7, padx=(4, 14))
+        tk.Scale(top, from_=0.0, to=0.03, resolution=0.005, orient=tk.HORIZONTAL, variable=self.jitter_var, length=85,
+                 bg="#1e293b", fg="#fb923c", highlightthickness=0, command=lambda _v: self._run_inference()).grid(row=0, column=9, padx=(2, 10))
 
-        self.play_btn = tk.Button(top, text="Pause", width=8, bg="#0284c7", fg="white", relief=tk.FLAT, command=self._toggle_play)
-        self.play_btn.grid(row=0, column=8, padx=4)
+        self.play_btn = tk.Button(top, text="Pause", width=7, bg="#0284c7", fg="white", relief=tk.FLAT, command=self._toggle_play)
+        self.play_btn.grid(row=0, column=10, padx=3)
 
-        tk.Button(top, text="Export GIF", width=10, bg="#16a34a", fg="white", relief=tk.FLAT, command=self._export_backup_gif).grid(row=0, column=9, padx=4)
+        tk.Button(top, text="Export GIF", width=9, bg="#16a34a", fg="white", relief=tk.FLAT, command=self._export_backup_gif).grid(row=0, column=11, padx=3)
 
         # Status / Metrics Banner
         self.status_var = tk.StringVar(value="Loading CPU models...")
@@ -134,6 +144,7 @@ class HawkEyeDemoApp:
     def _run_inference(self) -> None:
         if self.current_clip is None:
             return
+        m_key = self.label_to_key.get(self.model_var.get(), "auto")
         self.current_res = self.pipe.run(
             joints=self.current_clip["joints"],
             pos=self.current_clip["pos"],
@@ -144,12 +155,13 @@ class HawkEyeDemoApp:
             slow_fps=int(self.fps_var.get()),
             jitter_std=float(self.jitter_var.get()),
             seed=42,
+            model_key=m_key,
         )
         true_nm = STROKE_CLASSES[int(self.current_clip["label"])]
         r = self.current_res
         self.status_var.set(
             f"TRUE: {true_nm}  |  E0 Baseline: {r['e0_pred_name']} ({r['e0_probs'][r['e0_pred_id']]*100:.1f}%)  |  "
-            f"E4 Proposed: {r['e4_pred_name']} ({r['e4_probs'][r['e4_pred_id']]*100:.1f}%)  |  "
+            f"{r['model_label']}: {r['e4_pred_name']} ({r['e4_probs'][r['e4_pred_id']]*100:.1f}%)  |  "
             f"720p Shuttle Error: Linear {r['linear_metrics']['mean_pixel_err_720p']:.1f}px -> Ours {r['recovered_metrics']['mean_pixel_err_720p']:.1f}px  |  "
             f"CPU Latency: {r['latency_ms']['total_proposed']:.2f} ms"
         )
@@ -210,7 +222,7 @@ class HawkEyeDemoApp:
         top_ids = np.argsort(r["e4_probs"] + r["e0_probs"])[::-1][:5]
         y = np.arange(len(top_ids))
         ax.barh(y + 0.18, r["e0_probs"][top_ids] * 100, 0.34, color="#94a3b8", label=f"E0 Baseline: {r['e0_pred_name']}")
-        ax.barh(y - 0.18, r["e4_probs"][top_ids] * 100, 0.34, color="#38bdf8", label=f"E4 Proposed: {r['e4_pred_name']}")
+        ax.barh(y - 0.18, r["e4_probs"][top_ids] * 100, 0.34, color="#38bdf8", label=f"{r['model_label']}: {r['e4_pred_name']}")
         ax.set_yticks(y)
         ax.set_yticklabels([STROKE_CLASSES[i] for i in top_ids], color="#f8fafc", fontsize=8.5)
         ax.invert_yaxis()

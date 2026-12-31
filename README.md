@@ -7,15 +7,21 @@
 
 ---
 
-## 1. Project Overview
+## 1. Project Overview & Selected Final Model
 
 This repository extends the coursework **`Badminton1DCNN`** skeleton-only baseline into a unified, leak-free **two-stage CPU-deployable deep learning pipeline**:
 
 1. **Stage A — `PoseGuidedShuttleInpainter` (Bidirectional Multi-Scale Dilated Residual TCN, `592,450` params):**  
-   A full 32,203-clip audit of `ShuttleSet` (`dataset_npy`) revealed that **38.7%–44.4% of real broadcast clips contain missing `(0, 0)` shuttlecock detections** (with 90th-percentile contiguous blackout bursts of **13–16 frames**), and ~60% of training clips are captured at lower PAL frame rates (24–25 FPS). Classical linear/spline interpolators fail at sharp racket-impact bends when the shuttle disappears under bad lighting, motion blur, or slow FPS. Conditioning trajectory recovery on **both players' 2D skeletons + velocities (`joints`) and court positions (`pos`)** reconstructs physically consistent 30-FPS arcs even across 12–16 frame blackouts and 3× slow-FPS subsampling.
+   A full 32,203-clip audit of `ShuttleSet` (`dataset_npy`) revealed that **38.93%–44.61% of real broadcast clips contain ≥1 missing `(0, 0)` shuttlecock frame** (`38.72%–44.43%` partial dropout plus `56` all-zero clips, with 90th-percentile contiguous blackout bursts of **13–16 frames**), and ~60% of training clips are captured at lower PAL frame rates (24–25 FPS). Classical linear/spline interpolators fail at sharp racket-impact bends when the shuttle disappears under bad lighting, motion blur, or slow FPS. Conditioning trajectory recovery on **both players' 2D skeletons + velocities (`joints`) and court positions (`pos`)** reconstructs physically consistent 30-FPS arcs even across 12–16 frame blackouts and 3× slow-FPS subsampling.
 
-2. **Stage B — `MultiModalBadmintonNet` (Multi-Scale SE-ResTCN + Gated Cross-Modal Fusion + Temporal Attention, `938,532` params):**  
-   Fuses **pose kinematics (`joints + Δjoints`)**, **global court context (`pos + Δpos + inter-player vector`)**, and **Stage A recovered shuttlecock kinematics (position, velocity, speed, acceleration, flight heading, shuttle-to-player vectors, net proximity, visibility mask)** with learned per-frame modality gates, temporal self-attention pooling, exact raw-space **Court-Mirror Horizontal Flip Augmentation**, and **Class-Balanced Focal Loss with Label Smoothing**.
+2. **Stage B — Selected Final Model `E4: MultiModalBadmintonNet` (Multi-Scale SE-ResTCN + Gated Cross-Modal Fusion + Temporal Attention, `938,532` params):**  
+   Selected strictly via **highest validation Macro-F1 (`82.17%`) and validation Accuracy (`83.47%`)** on the 5-match validation split without peeking at the locked test holdout. Fuses **pose kinematics (`joints + Δjoints`)**, **global court context (`pos + Δpos + inter-player vector`)**, and **Stage A recovered shuttlecock kinematics (position, velocity, speed, acceleration, flight heading, shuttle-to-player vectors, net proximity, visibility mask)** with learned per-frame modality gates, temporal self-attention pooling, exact raw-space **Court-Mirror Horizontal Flip Augmentation**, and **Class-Balanced Focal Loss with Label Smoothing**.
+
+3. **Comparative Architectural & Generalization Studies (`E5`–`E8`):**  
+   - **E5:** End-to-end degradation stress test across severe bad-lighting blackouts (`30% / 50% / 70%`), `10 FPS` slow video, and detector jitter.
+   - **E6 (`DebiasedMultiModalNet`):** Viewpoint-invariant biomechanical/physics features + synthetic camera-elevation augmentation + validation-only logit debiasing for zero-shot cross-camera generalization (`real_match.mp4`).
+   - **E7 (`MultiModalBiLSTM`):** Recurrent paradigm comparison achieving lowest test cross-entropy (`0.4447`) and **2.24× faster classifier CPU latency**.
+   - **E8 (`CrossModalBiLSTMTransformer`):** Hybrid cross-modal attention + BiLSTM + 2-layer Transformer Encoder providing global `30×30` frame-to-frame self-attention explainability.
 
 ---
 
@@ -34,20 +40,28 @@ Mean Masked Euclidean Error in **720p pixels** (lower is better; full MAE/RMSE/I
 | **Slow FPS (30 → 10 FPS, 3× SR)** | 33.06 px | 29.46 px | 32.73 px | 26.43 px | **25.80 px** | **-12.4%** |
 | **Bad Lighting + Jitter & 5% Spikes** | 87.24 px | 77.56 px | 182.23 px | 58.05 px | **51.36 px** | **-33.8%** |
 
-### 2.2 Stage B — Ablation Ladder & Final Holdout Comparison (`n = 3,337`)
+### 2.2 Stage B — Ablation Ladder & Controlled Single-Session CPU Benchmark (`n = 3,337`)
 
-| Exp | Model & Modalities | Test Acc | Macro-F1 | Weighted-F1 | Test CE | Params | Checkpoint | CPU Latency |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **E0** | `Badminton1DCNN` (Coursework Baseline, Joints 68ch) | 77.70% | 75.54% | 77.32% | 0.6420 | 374,156 | 1.44 MB | 2.42 ms |
-| **E1** | `SkeletonUpgradedNet` (SE-ResTCN + Attn + MirrorAug + Focal, Joints only) | 80.19% | 78.40% | 79.96% | 0.5398 | 739,341 | 2.85 MB | 6.44 ms |
-| **E2** | `MultiModalBadmintonNet` (Joints + Pos + Raw Noisy Shuttle) | 82.98% | 81.66% | 82.52% | 0.4773 | 938,532 | 3.66 MB | 13.28 ms |
-| **E3** | `MultiModalBadmintonNet` (Joints + Pos + Linear-Interp Shuttle) | 82.83% | 81.57% | 82.47% | 0.4670 | 938,532 | 3.66 MB | 13.28 ms |
-| **E4** | **`MultiModalBadmintonNet` (Stage A Pose-Guided Recovered Shuttle)** | **84.03%** | **83.09%** | **83.77%** | **0.4585** | 938,532 | 3.66 MB (+2.30 MB Stage A) | **19.44 ms** (End-to-End) |
-| **E6** | **`DebiasedMultiModalNet` (Bio + Physics + CamElevAug + Val-Debias)** | 82.32% | 81.22% | 82.22% | 0.5123 | 815,048 | 3.19 MB | 14.81 ms |
+All latency and checkpoint sizes below are measured under **one strictly controlled single-session CPU protocol** (`batch_size=1`, `20` warmup runs, `100` timed runs, `AMD Ryzen 5 7520U`, `8` logical cores, `15.28 GB RAM`; full median/P95/memory data in [`results/unified_efficiency_benchmark.json`](results/unified_efficiency_benchmark.json)):
 
-> **WP2 Trade-Off Note (`E4` vs. `E6`):** `E4` achieves peak in-domain broadcast accuracy (**84.03% Acc / 83.09% Macro-F1**), while `E6` eliminates `Net Kill` over-prediction bias (`Recall - Precision`: `+19.3% → +1.6%`, `Mean |R - P|`: `7.35% → 6.90%`) and dramatically improves zero-shot generalization to chest-height amateur gym video (`real_match.mp4`, expanding predictions from 2 biased classes to 8 realistic stroke classes).
+| Exp | Model & Modalities | Test Acc | Macro-F1 | Weighted-F1 | Test CE | Params | Checkpoint | Classifier CPU (ms) | End-to-End CPU (ms) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **E0** | `Badminton1DCNN` (Coursework Baseline, Joints 68ch) | 77.70% | 75.54% | 77.32% | 0.6420 | 374,156 | 1.44 MB | 2.36 ms | 2.36 ms |
+| **E1** | `SkeletonUpgradedNet` (SE-ResTCN + Attn + MirrorAug + Focal) | 80.19% | 78.40% | 79.96% | 0.5398 | 739,341 | 2.85 MB | 7.36 ms | 7.36 ms |
+| **E2** | `MultiModalBadmintonNet` (Joints + Pos + Raw Noisy Shuttle) | 82.98% | 81.66% | 82.52% | 0.4773 | 938,532 | 3.66 MB | 13.56 ms | 13.56 ms |
+| **E3** | `MultiModalBadmintonNet` (Joints + Pos + Linear-Interp Shuttle) | 82.83% | 81.57% | 82.47% | 0.4670 | 938,532 | 3.66 MB | 14.70 ms | 14.70 ms |
+| **E4** | **`MultiModalBadmintonNet` (Selected Final Model, Stage A + B)** | **84.03%** | **83.09%** | **83.77%** | **0.4585** | 938,532 | 3.66 MB (+2.30 MB Stage A) | 14.56 ms | **21.22 ms** (47.1 clips/s) |
+| **E6** | `DebiasedMultiModalNet` (Bio + Physics + CamElevAug + Val-Debias) | 82.32% | 81.22% | 81.96% | 0.4982 | 815,048 | 3.18 MB | 14.60 ms | 21.26 ms (47.0 clips/s) |
+| **E7** | **`MultiModalBiLSTM` (2-Layer BiLSTM + Gated Fusion)** | 83.04% | 81.65% | 82.60% | **0.4447** | 781,200 | 3.00 MB | **6.49 ms** | **13.15 ms** (76.0 clips/s) |
+| **E8** | **`CrossModalBiLSTMTransformer` (Cross-Attn + BiLSTM + 2L TF)** | 82.80% | 81.51% | 82.51% | 0.4809 | 1,071,024 | 4.12 MB | **7.98 ms** | **14.64 ms** (68.3 clips/s) |
 
-**Major Per-Class F1 Breakthroughs (E0 Baseline → E4 Proposed):**
+> **4-Paradigm WP2 Engineering Trade-Off Summary (`1D-CNN` vs. `SE-ResTCN` vs. `BiLSTM` vs. `Hybrid Transformer`):**
+> - **E4 (`SE-ResTCN`, Selected Final Model):** Peak clean broadcast accuracy (**84.03% Acc / 83.09% Macro-F1**) thanks to local multi-scale convolutional inductive bias on 30-frame clips.
+> - **E7 (`MultiModalBiLSTM`):** Best probability calibration (**lowest Test CE = `0.4447`**), **2.24× faster classifier CPU latency (`6.49 ms`, `13.15 ms` end-to-end)**, fewer parameters (`781K`), and **edges out E4 under harsh 50% blackout (`82.29%`) and 10-FPS slow video (`82.89%`)**.
+> - **E8 (`CrossModalBiLSTMTransformer`):** Fast (`7.98 ms` classifier) with **global `30×30` multi-head self-attention & cross-modal attention explainability**, demonstrating the classic capacity-vs-dataset-size trade-off on 30 training matches (`1.07M` params).
+> - **E6 (`DebiasedMultiModalNet`):** Eliminates `Net Kill` over-prediction bias (`R - P: +19.3% → +1.6%` on ShuttleSet; `63.2% → 10.5%` across `19` active rally events and `8` diverse stroke classes zero-shot on chest-height amateur gym video `real_match.mp4`).
+
+**Major Per-Class F1 Breakthroughs (E0 Baseline → E4 Selected):**
 - **Net Kill:** `64.65%` → **`81.08%`** (`+16.43%`)
 - **Cross-Court Net:** `54.64%` → **`69.04%`** (`+14.40%`)
 - **Push:** `54.74%` → **`68.73%`** (`+13.99%`; `Push → Lob/Lift` confusion dropped from `42.1%` to `32.9%`)
@@ -60,7 +74,7 @@ Mean Masked Euclidean Error in **720p pixels** (lower is better; full MAE/RMSE/I
 
 When shuttle detections fail severely, naive multi-modal models (**E2 Raw**, **E3 Linear**) collapse *below* the skeleton-only baseline (`77.70%`), whereas our **Stage A Recovery + Stage B Gated Fusion (E4)** remains resilient above **81.8%**:
 
-| Harsh Video Scenario | E2 Raw Shuttle | E3 Linear Interp | **E4 Proposed (Stage A + B)** | Gain vs. Linear |
+| Harsh Video Scenario | E2 Raw Shuttle | E3 Linear Interp | **E4 Selected (Stage A + B)** | Gain vs. Linear |
 | :--- | :---: | :---: | :---: | :---: |
 | **Natural Test Set** | 82.98% (81.66% F1) | 82.83% (81.57% F1) | **84.03% (83.09% F1)** | +1.20% Acc |
 | **30% Bad-Light Blackout** | 79.77% (78.26% F1) | 80.73% (79.43% F1) | **83.37% (82.52% F1)** | +2.64% Acc |
@@ -75,85 +89,123 @@ When shuttle detections fail severely, naive multi-modal models (**E2 Raw**, **E
 
 ```text
 ERA222_Final_Project_Badminton/
+├── .streamlit/
+│   └── config.toml               # Broadcast dark sports-analytics theme for Hawk-Eye Studio
 ├── src/
 │   ├── data_pipeline.py          # Leak-free 3-modality loader, match-disjoint asserts, mask-aware resampling
 │   ├── baseline_model.py         # Exact coursework Badminton1DCNN baseline (374,156 params)
 │   ├── shuttle_inpainter.py      # Stage A PoseGuidedShuttleInpainter + degradation simulator + classical baselines
-│   └── multimodal_model.py       # Stage B MultiModalBadmintonNet + SkeletonUpgradedNet + MirrorAug + FocalLoss
-├── checkpoints/                  # Saved PyTorch checkpoints & train-only norm_stats.npz (all < 4 MB)
-│   ├── baseline_1dcnn.pt
-│   ├── shuttle_inpainter_only.pt
-│   ├── shuttle_inpainter.pt
-│   ├── best_E1_skeleton.pt
-│   ├── best_E2_raw_shuttle.pt
-│   ├── best_E3_linear_shuttle.pt
-│   ├── best_multimodal.pt
-│   └── norm_stats.npz
-├── sample_inputs/                # 10 curated unseen test clips (.npz + manifest.json) for instant CPU demos
+│   ├── multimodal_model.py       # Stage B MultiModalBadmintonNet (E4), SkeletonUpgradedNet (E1), DebiasedMultiModalNet (E6)
+│   ├── sequence_models.py        # MultiModalBiLSTM (E7) & CrossModalBiLSTMTransformer (E8)
+│   ├── hawkeye_canvas.py         # 60-FPS BWF 3D-perspective broadcast court component (Streamlit CCv2)
+│   └── pipeline_story.py         # Scrollable 7-stage visual animated Pipeline Story walkthrough (CCv2)
+├── checkpoints/                  # Saved PyTorch checkpoints & train-only norm_stats.npz (all <= 4.2 MB)
+│   ├── baseline_1dcnn.pt         # E0 baseline
+│   ├── shuttle_inpainter_only.pt # Stage A ablation
+│   ├── shuttle_inpainter.pt      # Stage A proposed PoseGuidedShuttleInpainter
+│   ├── best_E1_skeleton.pt       # E1 upgraded skeleton-only
+│   ├── best_E2_raw_shuttle.pt    # E2 raw noisy shuttle ablation
+│   ├── best_E3_linear_shuttle.pt # E3 linear interpolation ablation
+│   ├── best_multimodal.pt        # E4 Selected Final Model (MultiModalBadmintonNet)
+│   ├── best_E6_debiased.pt       # E6 DebiasedMultiModalNet + e6_debias_params.npz
+│   ├── best_E7_bilstm.pt         # E7 MultiModalBiLSTM
+│   ├── best_E8_transformer.pt    # E8 CrossModalBiLSTMTransformer
+│   └── norm_stats.npz            # Train-only Z-score normalization stats
+├── sample_inputs/                # 10 curated unseen holdout clips (.npz + manifest.json) for instant CPU demos
 ├── results/
-│   ├── dataset_audit.json        # Full 32,203-clip 3-modality audit
-│   ├── experiment_log.csv        # Systematic validation experiment log (E0–E4)
-│   ├── experiment_log.json
-│   ├── stage_a_trajectory_metrics.json
-│   ├── final_holdout_metrics.json
-│   └── figures/                  # 7 publication-grade diagnostic & comparison plots
+│   ├── dataset_audit.json                 # Full 32,203-clip 3-modality audit
+│   ├── environment_info.json              # Captured CPU/RAM/OS/Python/PyTorch hardware snapshot
+│   ├── unified_efficiency_benchmark.json  # Controlled single-session CPU latency & memory benchmark (all models)
+│   ├── error_analysis_summary.json        # Per-class gains, top confusion pairs & real-video domain-shift summary
+│   ├── experiment_log.csv / .json         # Systematic validation experiment log (E0–E8)
+│   ├── stage_a_trajectory_metrics.json    # Stage A 4-regime stress benchmark
+│   ├── final_holdout_metrics.json         # Locked 5-match holdout evaluation (E0–E4 + E5 stress test)
+│   ├── e6_holdout_comparison.json         # E6 holdout & debiasing comparison
+│   ├── sequence_models_holdout.json       # E7 BiLSTM & E8 BiLSTM-Transformer holdout + stress results
+│   ├── birdeye_bwf_report.json / _diagnostic_sheet.png # 2-min in-domain BWF broadcast annotation & sheet
+│   ├── real_match_v6_all_paradigms_*.json/.png # Zero-shot v6 OOD amateur gym evaluation & sheet
+│   ├── history_E*.json                    # Per-epoch training & validation histories (E0–E8)
+│   └── figures/                           # 10 publication-grade diagnostic, learning-curve & comparison plots
+├── app.py                        # Primary Live Demo: Broadcast Badminton Hawk-Eye Studio (Streamlit 1.67+)
+├── infer.py                      # Zero-retraining CPU inference CLI (supports E0/E4/E6/E7/E8 & --all-models)
+├── demo_app.py                   # Lightweight offline desktop fallback GUI (Tkinter + Matplotlib)
+├── benchmark_and_audit.py        # Reproducible unified CPU benchmark, learning curves & error analysis script
 ├── train_baseline.py             # Reproduces E0 baseline
 ├── train_inpainter.py            # Trains Stage A & runs 4-regime stress benchmark
 ├── train_classifier.py           # Runs Stage B ablations (E1–E4)
+├── train_debiased_e6.py          # Trains & evaluates E6 DebiasedMultiModalNet
+├── train_sequence_models.py      # Trains & evaluates E7 BiLSTM & E8 BiLSTM-Transformer
 ├── evaluate_final.py             # Locked 5-match holdout evaluation, E5 stress test & figures
-├── infer.py                      # Zero-retraining CPU inference CLI
-├── demo_app.py                   # Interactive Hawk-Eye CPU Live Demo GUI (Tkinter + Matplotlib)
+├── annotate_bwf_video.py         # 2-min in-domain BWF World Tour broadcast annotator (birdeye_landscape.mp4)
+├── test_real_video.py            # Zero-shot OOD amateur gym video pipeline (real_match.mp4)
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 4. Environment Setup
+## 4. Environment & Hardware Setup
 
-Tested on **Python 3.13.9** with **PyTorch 2.15.0+cpu** on an 8-logical-core AMD CPU (no GPU required):
+Verified on **Windows 11 (`AMD64`)**, **AMD Ryzen 5 7520U (8 logical cores)**, **15.28 GB RAM**, **CPU-only (no GPU required)**, **Python 3.13.9**, **PyTorch 2.15.0+cpu**, and **Streamlit 1.67.0** (full snapshot in [`results/environment_info.json`](results/environment_info.json)):
 
 ```bash
 pip install -r requirements.txt
 ```
 
+*(On Windows with the Python Launcher, replace `python` with `py` in the commands below.)*
+
 ---
 
-## 5. Quickstart: Zero-Retraining CPU Inference & Live Demo
+## 5. Quickstart: Zero-Retraining CPU Inference & Live Demonstration
 
 No dataset download or retraining is required — all trained checkpoints (`checkpoints/`) and 10 curated unseen holdout clips (`sample_inputs/`) are included in this repository.
 
-### Option A — One-Command CPU Inference CLI (`infer.py`)
+### Option A — Flagship Live Demo: Broadcast Badminton Hawk-Eye Studio (`app.py`)
 ```bash
-# Default Push clip under simulated 12-frame blackout + 15 FPS:
+python -m streamlit run app.py
+```
+- **Pipeline Story Tab:** 7 spacious, scrollable visual stages with looping HTML5 Canvas animations walking through raw video/YOLO11n-Pose, v6 4-state tracking, leak-free splits, E0 baseline, Stage A recovery, Stage B gated fusion, and CPU deployment.
+- **Live CPU Hawk-Eye Tab:** Prominent Bundled vs. **Upload Custom `.npz` Clip** bar (with one-click sample `.npz` download), one-click presentation presets, live Bad-Light Blackout / Capture FPS / Noise sliders, **60-FPS BWF Broadcast 3D-Perspective Court** (exact 3×3 projective homography + 3D rising net mesh + Raw Tensor toggle), All-5 Paradigm Live CPU Arena (`E0/E4/E6/E7/E8`), interactive ECharts explainability, and one-click backup PNG/GIF export.
+- **Real-Match Showcase Tab:** Interactive v6 physics-guarded (and v5 legacy comparison) 19-event zero-shot rally browser on `real_match.mp4` demonstrating optical de-glaring, explicit `OUT_OF_VIEW` ceiling guards, racket-blur rejection, and E6 Net Kill debiasing (`63.2% → 10.5%`).
+- **Benchmarks & Q&A Tab:** Interactive Ablation Ladder, WP2 Pareto chart, E5 Stress Curves, Confusion Matrix toggle, and hardware/efficiency specs.
+
+### Option B — One-Command CPU Inference CLI (`infer.py`)
+```bash
+# Default selected model (E4) on Push clip under simulated 12-frame blackout + 15 FPS:
 python infer.py
 
-# Harsh bad-lighting + slow 10-FPS test (only 6/30 shuttle frames remaining):
-python infer.py --sample sample_inputs/01_push_baseline_fail_ours_pass.npz --blackout-frames 12 --slow-fps 10
+# Run All-5 Paradigm Live CPU Arena (E0 vs E4/E6/E7/E8) on one command:
+python infer.py --all-models --sample sample_inputs/01_push_baseline_fail_ours_pass.npz --blackout-frames 12 --slow-fps 15
 
-# Cross-Court Net breakthrough under 14-frame blackout:
-python infer.py --sample sample_inputs/02_crosscourt_baseline_fail_ours_pass.npz --blackout-frames 14 --slow-fps 15
+# Test E6 Debiased TCN on Cross-Court Net under 14-frame blackout:
+python infer.py --model E6 --sample sample_inputs/02_crosscourt_baseline_fail_ours_pass.npz --blackout-frames 14 --slow-fps 15
 ```
 
-### Option B — Interactive Hawk-Eye CPU Demo GUI (`demo_app.py`)
+### Option C — Lightweight Offline Desktop GUI Fallback (`demo_app.py`)
 ```bash
 python demo_app.py
 ```
-- Pick any unseen test clip from `sample_inputs/`.
-- Drag the **Bad-Light Blackout**, **Capture FPS (30/15/10)**, and **Detector Noise** sliders live on CPU.
-- Watch the 2D court skeletons + broken shuttle dots vs. glowing Pose-Guided Recovered trajectory arc, side-by-side **E0 Baseline vs. E4 Proposed** probability bars, temporal attention curve, modality gates, and live CPU latency.
-- Click **Export GIF** to save a backup presentation animation to `results/`.
+
+### Re-run Unified CPU Efficiency Benchmark & Learning Curves (Zero Retraining)
+```bash
+python benchmark_and_audit.py
+```
 
 ---
 
-## 6. Full Training & Evaluation Reproduction (From Scratch)
+## 6. Dataset Acquisition, Licensing & Full Training Reproduction
 
-### Dataset Acquisition & Licensing
-To respect dataset licensing and GitHub file limits, the raw `dataset_npy/` folder (96,609 `.npy` files) is excluded via `.gitignore`. To reproduce training from scratch:
+### Dataset Provenance, License & Usage Conditions (Task 1.ii)
+- **Dataset:** `ShuttleSet_data_merged (25 classes)` → `(seq_len=30) dataset_npy` (32,203 labeled clips across 40 professional singles matches after dropping 1,278 `未知球種` unknown clips).
+- **Authorized Source URLs:**
+  - Preprocessed pose + court + shuttle `.npy` release: [BST-Badminton-Stroke-type-Transformer](https://github.com/Va6lue/BST-Badminton-Stroke-type-Transformer)
+  - Upstream benchmark dataset: [ShuttleSet / CoachAI-Projects (KDD '23)](https://github.com/wywyWang/CoachAI-Projects) by Wang et al. (2023).
+- **Download Date:** November 2026 (`dataset_npy` local snapshot timestamp `2026-11-28`).
+- **License & Usage Conditions:** Provided for **academic and non-commercial research/educational use** under the upstream ShuttleSet / CoachAI academic terms; raw broadcast clips and the 96,609 `.npy` files are **not redistributed** in this repository (excluded via `.gitignore`) to respect source usage conditions and GitHub storage limits. Only 10 small anonymized unseen holdout `.npz` test samples (`sample_inputs/`, ~11 KB each) are bundled to enable reproducible CPU demonstration.
 
-1. Download **`ShuttleSet_data_merged (25 classes)` → `(seq_len=30) dataset_npy`** from the official [BST-Badminton-Stroke-type-Transformer](https://github.com/Va6lue/BST-Badminton-Stroke-type-Transformer) release (derived from [ShuttleSet, KDD '23](https://github.com/wywyWang/CoachAI-Projects) by Wang et al., 2023).
-2. Extract `dataset_npy/` into the repository root so `dataset_npy/{train,val,test}/` exists.
-3. Run the complete pipeline sequentially:
+### Reproducing Training & Evaluation From Scratch
+1. Download `dataset_npy/` from the authorized source above and place it in the repository root so `dataset_npy/{train,val,test}/` exists.
+2. Run the complete pipeline sequentially:
 
 ```bash
 # 1. Verify zero match overlap & build leak-free 3-modality cache:
@@ -170,6 +222,13 @@ python train_classifier.py --exp all --epochs 20
 
 # 5. Run locked one-shot evaluation on the 5 unseen holdout matches, E5 stress test & generate figures:
 python evaluate_final.py
+
+# 6. (Optional) Train comparative generalization & sequence paradigm studies (E6, E7, E8):
+python train_debiased_e6.py --epochs 20
+python train_sequence_models.py --epochs-lstm 20 --epochs-tf 22
+
+# 7. Run unified single-session CPU latency/memory benchmark & complete train/val curves:
+python benchmark_and_audit.py
 ```
 
 ---
@@ -178,5 +237,5 @@ python evaluate_final.py
 - **Match-Disjoint Splits:** Programmatic `assert` checks verify `0` shared match IDs across `train` (30 matches), `val` (5 matches), and `test` (5 matches).
 - **Zero Label-Side Peeking:** Both players' skeletons and positions are always retained; `Top_`/`Bottom_` folder prefixes are stripped at load time and never passed to any model.
 - **Mask-Aware Resampling:** Observed non-zero shuttle and player position frames are resampled strictly across valid observations so `(0, 0)` dropouts never contaminate neighboring timestamps.
-- **Train-Only Scaling & Augmentation:** Z-score statistics (`checkpoints/norm_stats.npz`) and class weights are fitted strictly on `train`; court-mirror flips operate in raw coordinate space on training mini-batches only.
-- **Strict Holdout Isolation:** Every checkpoint is selected strictly on `val`; `evaluate_final.py` runs once on the locked 5-match holdout.
+- **Train-Only Scaling & Augmentation:** Z-score statistics (`checkpoints/norm_stats.npz`) and class weights are fitted strictly on `train`; court-mirror and camera-elevation augmentations operate strictly on training mini-batches.
+- **Strict Holdout Isolation:** Every checkpoint and E6 logit-debias offset is fitted strictly on `val`. `E4` is the primary validation-selected final model (`val_macro_f1 = 82.17%`); `E6`–`E8` are documented comparative studies evaluated on the same locked 5-match holdout for fair WP2 architectural comparison.

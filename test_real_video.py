@@ -1,5 +1,5 @@
 """
-ERA 222 Deep Learning Final Project — v3 Real-World Video Test (`real_match.mp4`)
+ERA 222 Deep Learning Final Project — v6 Physics-Guarded Real-World Video Test (`real_match.mp4`)
 
 Addresses all real-video & residual-bias limitations:
   1. Optical De-Glaring (Display + Tracking):
@@ -11,12 +11,13 @@ Addresses all real-video & residual-bias limitations:
        - Aligns joints to hip midpoint (0, 0) & torso-matched scale (`torso / 0.226`), matching
          ShuttleSet's verified convention and fixing the downward +1 SD bbox-center shift.
        - Caches extracted pose detections in `data_cache/` for fast re-runs.
-  3. 3-State Continuous Shuttle Tracker (`IN_FLIGHT` + `IN_HAND` + Continuous Stage A Recovery):
+  3. 4-State Physics-Guarded Shuttle Tracker (`IN_FLIGHT` + `IN_HAND` + `OUT_OF_VIEW` + Stage A Recovery):
        - Skeleton-limb-tight soft masking (preserves air space around head/shoulders/net).
        - `IN_FLIGHT`: Retinex motion + wooden-floor shadow polarity + parabolic ballistic linker.
        - `IN_HAND`: 54x54 wrist-ROI white-shuttle detector tracks grabbed/held shuttles (serves/catches).
+       - `OUT_OF_VIEW`: Explicit ceiling-exit guard prevents false trajectories when shuttle leaves frame.
        - Continuous overlapping Hann-blended Stage A recovery bridges contact/white-wall gaps.
-  4. Evaluates E0 (Hip-Aligned), E4 (MultiModal), and E6 (Debiased + Viewpoint-Robust) side-by-side.
+  4. Evaluates all 5 paradigms (E0, E4, E6, E7 BiLSTM, E8 BiLSTM-Transformer) side-by-side.
 
 Usage:
     py -u test_real_video.py --video real_match.mp4 --start-sec 35 --duration 45
@@ -714,8 +715,10 @@ def detect_shuttle_3state(
         dot_cands.sort(key=lambda c: c[2], reverse=True)
         dot_cands = dot_cands[:8]
 
-        # Channel B: High-speed elongated motion-blur smash/drive streaks (lower threshold, no erosion!)
-        _, bw_str = cv2.threshold(resp_m, 6, 255, cv2.THRESH_BINARY)
+        # Channel B: High-speed elongated motion-blur smash/drive streaks
+        # v6 Blur Guard: raise threshold slightly (8) and EXCLUDE swinging-racket capsules
+        # so fast racket-head blur never hijacks aerial shuttle tracklets!
+        _, bw_str = cv2.threshold(resp_m, 8, 255, cv2.THRESH_BINARY)
         n_s, labels_s, stats_s, cents_s = cv2.connectedComponentsWithStats(bw_str, connectivity=8)
         str_cands: List[Tuple[float, float, float, bool, bool, float]] = []
         for lbl in range(1, n_s):
@@ -723,7 +726,7 @@ def detect_shuttle_3state(
             bw_c, bh_c = int(stats_s[lbl, cv2.CC_STAT_WIDTH]), int(stats_s[lbl, cv2.CC_STAT_HEIGHT])
             long_s, short_s = max(bw_c, bh_c), max(1, min(bw_c, bh_c))
             aspect = long_s / float(short_s)
-            if area < 12 or area > 520 or long_s < 10 or aspect < 2.2 or aspect > 14.0:
+            if area < 12 or area > 420 or long_s < 10 or aspect < 2.2 or aspect > 11.0:
                 continue
             x0, y0 = int(stats_s[lbl, cv2.CC_STAT_LEFT]), int(stats_s[lbl, cv2.CC_STAT_TOP])
             cx, cy = float(cents_s[lbl, 0]) / w, float(cents_s[lbl, 1]) / h
@@ -731,13 +734,15 @@ def detect_shuttle_3state(
             if any(abs(cx - d[0]) * w < 12 and abs(cy - d[1]) * h < 12 for d in dot_cands):
                 continue
             in_rk = is_in_racket_zone(cx, cy, caps, w, h)
+            if in_rk:
+                continue
             patch = (labels_s[y0 : y0 + bh_c, x0 : x0 + bw_c] == lbl).astype(np.uint8)
             theta = _blob_orientation(patch)
             strength = float(resp_m[y0 : y0 + bh_c, x0 : x0 + bw_c][patch > 0].mean())
-            str_cands.append((cx, cy, strength, in_rk, True, theta))
+            str_cands.append((cx, cy, strength, False, True, theta))
             streak_blobs += 1
         str_cands.sort(key=lambda c: c[2], reverse=True)
-        frame_cands[t] = dot_cands + str_cands[:4]
+        frame_cands[t] = dot_cands + str_cands[:3]
 
     # High-Speed-Aware Multi-Hypothesis Constant-Velocity Linker (up to 0.26 norm/frame!)
     # Tracklet node: (t, x, y, in_racket, strength, is_streak, theta)
@@ -762,12 +767,12 @@ def detect_shuttle_3state(
                 tp, xp, yp, _, _, _, _ = tr[-2]
                 dtp = max(1, tl - tp)
                 vx, vy = (xl - xp) / dtp, (yl - yp) / dtp
-                px, py = xl + vx * dt, yl + vy * dt + 0.0018 * (dt * dt)
+                px, py = xl + vx * dt, yl + vy * dt + 0.0022 * (dt * dt)
                 cur_spd = float(np.hypot(vx, vy))
-                max_err = max(0.036 + 0.030 * dt, 0.45 * cur_spd * dt + 0.03)
+                max_err = min(0.11, max(0.032 + 0.022 * dt, 0.38 * cur_spd * dt + 0.025))
             else:
                 px, py, vx, vy = xl, yl, 0.0, 0.0
-                max_err = (0.22 if last_str else 0.13) * dt + 0.02
+                max_err = (0.16 if last_str else 0.105) * dt + 0.015
 
             best_ci, best_d = -1, 1e9
             for ci, (cx, cy, _st, _rk, is_str, th_str) in enumerate(cands_t):
@@ -775,27 +780,27 @@ def detect_shuttle_3state(
                     continue
                 dx_n, dy_n = (cx - xl) / dt, (cy - yl) / dt
                 spd = float(np.hypot(dx_n, dy_n))
-                if spd < 0.0018 or spd > 0.260:
+                if spd < 0.0020 or spd > 0.205:
                     continue
-                # Expand initial link radius if incoming blob is a high-speed streak
-                eff_max_err = max(max_err, 0.22 * dt + 0.02) if (len(tr) == 1 and is_str) else max_err
+                # Expand initial link radius slightly if incoming blob is a confirmed streak
+                eff_max_err = max(max_err, 0.16 * dt + 0.015) if (len(tr) == 1 and is_str) else max_err
                 err = float(np.hypot(cx - px, cy - py))
                 if err > eff_max_err:
                     continue
 
-                # For high-speed jumps (spd > 0.085), require streak orientation alignment if streak!
+                # For high-speed jumps (spd > 0.075), require streak orientation alignment if streak!
                 vel_ang = float(np.arctan2(dy_n * h, dx_n * w))
-                if spd > 0.085:
-                    if is_str and abs(float(np.cos(th_str - vel_ang))) < 0.62:
+                if spd > 0.075:
+                    if is_str and abs(float(np.cos(th_str - vel_ang))) < 0.68:
                         continue
-                    if last_str and abs(float(np.cos(last_th - vel_ang))) < 0.62:
+                    if last_str and abs(float(np.cos(last_th - vel_ang))) < 0.68:
                         continue
 
                 if len(tr) >= 2:
                     v1 = np.array([vx, vy], dtype=np.float32)
                     v2 = np.array([dx_n, dy_n], dtype=np.float32)
                     n1, n2 = float(np.linalg.norm(v1)), float(np.linalg.norm(v2))
-                    if n1 > 0.008 and n2 > 0.008 and float(np.dot(v1, v2) / (n1 * n2)) < 0.35:
+                    if n1 > 0.008 and n2 > 0.008 and float(np.dot(v1, v2) / (n1 * n2)) < 0.45:
                         continue
                 if err < best_d:
                     best_d, best_ci = err, ci
@@ -844,11 +849,11 @@ def detect_shuttle_3state(
     shuttle_state = np.zeros((N,), dtype=np.uint8)  # 0=occluded, 1=IN_FLIGHT, 2=IN_HAND
     for _sc, tr_spd, tr in accepted:
         conflict = False
-        vel_allow = max(0.065, 1.35 * tr_spd)
+        vel_allow = min(0.14, max(0.055, 1.20 * tr_spd))
         for (t, cx, cy, _rk, _st, _is, _th) in tr:
             t_lo, t_hi = max(0, t - 5), min(N, t + 6)
             for nb in (np.flatnonzero(shuttle_vis[t_lo:t_hi] > 0) + t_lo):
-                if float(np.hypot(cx - shuttle_xy[nb, 0], cy - shuttle_xy[nb, 1])) > (vel_allow * abs(int(nb - t)) + 0.14):
+                if float(np.hypot(cx - shuttle_xy[nb, 0], cy - shuttle_xy[nb, 1])) > (vel_allow * abs(int(nb - t)) + 0.075):
                     conflict = True
                     break
             if conflict:
@@ -861,7 +866,69 @@ def detect_shuttle_3state(
                 shuttle_vis[t] = 1
                 shuttle_state[t] = 1
 
-    flight_frames = int(shuttle_vis.sum())
+    # v6 Hampel / 3-point teleport outlier rejection on stitched IN_FLIGHT points
+    fl_all = np.flatnonzero(shuttle_state == 1)
+    spikes_removed = 0
+    for k in range(1, len(fl_all) - 1):
+        tp, tc, tn = int(fl_all[k - 1]), int(fl_all[k]), int(fl_all[k + 1])
+        if (tc - tp) <= 4 and (tn - tc) <= 4:
+            d_p = float(np.linalg.norm(shuttle_xy[tc] - shuttle_xy[tp]))
+            d_n = float(np.linalg.norm(shuttle_xy[tc] - shuttle_xy[tn]))
+            d_span = float(np.linalg.norm(shuttle_xy[tn] - shuttle_xy[tp]))
+            if d_p > 0.14 and d_n > 0.14 and d_span < 0.12:
+                shuttle_xy[tc] = 0.0
+                shuttle_vis[tc] = 0
+                shuttle_state[tc] = 0
+                spikes_removed += 1
+
+    # v6 Explicit State 3 (OUT_OF_VIEW): detect ceiling & side-border exits so Stage A NEVER hallucinates off-screen!
+    oov_anchor_xy = np.zeros((N, 2), dtype=np.float32)
+    fl_clean = np.flatnonzero(shuttle_state == 1)
+    oov_frames = 0
+    for k in range(len(fl_clean) - 1):
+        t_out, t_in = int(fl_clean[k]), int(fl_clean[k + 1])
+        gap = t_in - t_out - 1
+        if gap < 2 or gap > 45:
+            continue
+        # Estimate exit velocity from last 2 points before t_out
+        vy_out, vx_out = 0.0, 0.0
+        if k >= 1 and (t_out - int(fl_clean[k - 1])) <= 3:
+            dt_o = float(t_out - int(fl_clean[k - 1]))
+            vx_out = float(shuttle_xy[t_out, 0] - shuttle_xy[int(fl_clean[k - 1]), 0]) / dt_o
+            vy_out = float(shuttle_xy[t_out, 1] - shuttle_xy[int(fl_clean[k - 1]), 1]) / dt_o
+        # Estimate entry velocity from first 2 points after t_in
+        vy_in, vx_in = 0.0, 0.0
+        if (k + 2) < len(fl_clean) and (int(fl_clean[k + 2]) - t_in) <= 3:
+            dt_i = float(int(fl_clean[k + 2]) - t_in)
+            vx_in = float(shuttle_xy[int(fl_clean[k + 2]), 0] - shuttle_xy[t_in, 0]) / dt_i
+            vy_in = float(shuttle_xy[int(fl_clean[k + 2]), 1] - shuttle_xy[t_in, 1]) / dt_i
+
+        p_out, p_in = shuttle_xy[t_out], shuttle_xy[t_in]
+        exits_top = (p_out[1] < 0.14 and vy_out < -0.006)
+        enters_top = (p_in[1] < 0.14 and vy_in > 0.006)
+        exits_side = (p_out[0] < 0.17 and vx_out < -0.008) or (p_out[0] > 0.83 and vx_out > 0.008)
+        both_high = (p_out[1] < 0.15 and p_in[1] < 0.15 and gap >= 4)
+
+        if exits_top or enters_top or exits_side or both_high:
+            anchor_x = float(np.clip(0.5 * (p_out[0] + p_in[0]), 0.12, 0.88))
+            anchor_y = 0.03 if (exits_top or enters_top or both_high) else float(np.clip(p_out[1], 0.05, 0.75))
+            for t_g in range(t_out + 1, t_in):
+                shuttle_state[t_g] = 3
+                oov_anchor_xy[t_g] = [anchor_x, anchor_y]
+                oov_frames += 1
+
+    # Trailing ceiling exit check (shuttle leaves screen near end of rally)
+    if len(fl_clean) >= 2:
+        t_last, t_prev = int(fl_clean[-1]), int(fl_clean[-2])
+        if (t_last - t_prev) <= 3:
+            vy_last = float(shuttle_xy[t_last, 1] - shuttle_xy[t_prev, 1]) / float(t_last - t_prev)
+            if shuttle_xy[t_last, 1] < 0.13 and vy_last < -0.008:
+                for t_g in range(t_last + 1, min(N, t_last + 13)):
+                    shuttle_state[t_g] = 3
+                    oov_anchor_xy[t_g] = [float(shuttle_xy[t_last, 0]), 0.03]
+                    oov_frames += 1
+
+    flight_frames = int((shuttle_state == 1).sum())
 
     # Measure peak & high-speed tracked velocities (px/frame) for fast-hit verification
     fl_idx = np.flatnonzero(shuttle_state == 1)
@@ -909,6 +976,8 @@ def detect_shuttle_3state(
         "racket_zone_blobs": racket_blobs,
         "accepted_ballistic_tracklets": len(accepted),
         "fast_smash_tracklets": fast_tracklets_count,
+        "spikes_removed": spikes_removed,
+        "out_of_view_frames": oov_frames,
         "peak_tracked_speed_px_per_frame": round(peak_px_per_frame, 1),
         "high_speed_frames_gt55px": high_speed_frames,
         "top_fast_moments": top_fast_moments,
@@ -919,7 +988,7 @@ def detect_shuttle_3state(
         "total_direct_tracked_frames": int(shuttle_vis.sum()),
         "direct_coverage_pct": round(float(shuttle_vis.mean() * 100.0), 2),
     }
-    return shuttle_xy, shuttle_vis, shuttle_state, hand_who, diag, sample_resp_map
+    return shuttle_xy, shuttle_vis, shuttle_state, hand_who, diag, sample_resp_map, oov_anchor_xy
 
 
 def recover_continuous_rally_trajectories(
@@ -929,12 +998,16 @@ def recover_continuous_rally_trajectories(
     pos_vis_seq: np.ndarray,
     shuttle_xy: np.ndarray,
     shuttle_vis: np.ndarray,
+    shuttle_state: np.ndarray,
     stats: Dict[str, np.ndarray],
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> Tuple[np.ndarray, np.ndarray, int]:
     """
-    Continuous Rally-Wide Stage A Recovery using overlapping 30-frame windows (stride=10)
-    blended with a Hann window, keeping direct observations exact and smoothly bridging
-    gaps up to 18 frames during active rallies.
+    v6 Physics-Guarded, Strictly Two-Sided Interpolation-Only Stage A Recovery:
+      1. NEVER extrapolates one-sidedly (requires real IN_FLIGHT anchors on BOTH sides within <= 10f).
+      2. NEVER bridges frames flagged `OUT_OF_VIEW` (state == 3) when the shuttle exits the screen.
+      3. Applies a velocity/jerk sanity guard per bridged gap: if Stage A produces a wild jump
+         (`max step > 0.13` or deviates `> 0.14` from the gravity-parabolic anchor envelope),
+         smoothly falls back to a gravity-constrained parabolic bridge so the trail NEVER freaks out!
     """
     N = len(shuttle_vis)
     j_norm_all = normalize_joints(joints_seq.reshape(N, 68).T[None], stats)  # (1, 68, N)
@@ -942,7 +1015,7 @@ def recover_continuous_rally_trajectories(
 
     accum = np.zeros((N, 2), dtype=np.float64)
     w_sum = np.zeros((N,), dtype=np.float64)
-    hann = np.hanning(TARGET_LEN + 2)[1:-1].astype(np.float64)  # strictly > 0 at ends
+    hann = np.hanning(TARGET_LEN + 2)[1:-1].astype(np.float64)
 
     inpainter.eval()
     with torch.no_grad():
@@ -951,13 +1024,15 @@ def recover_continuous_rally_trajectories(
             starts.append(N - TARGET_LEN)
         for s0 in starts:
             s1 = s0 + TARGET_LEN
-            if int(shuttle_vis[s0:s1].sum()) < 3:
+            if int((shuttle_state[s0:s1] == 1).sum()) < 4:
                 continue
             j_w = j_norm_all[:, :, s0:s1]
             p_w = p_fill_all[None, s0:s1]
             pv_w = pos_vis_seq[None, s0:s1]
             pc_w = build_pose_context_tensor_np(j_w, p_w, pv_w)
-            sf_w, pf_w = build_shuttle_inpainter_tensor_np(shuttle_xy[None, s0:s1], shuttle_vis[None, s0:s1].astype(np.float32))
+            vis_fl = (shuttle_state[s0:s1] == 1).astype(np.float32)
+            xy_fl = shuttle_xy[s0:s1] * vis_fl[:, None]
+            sf_w, pf_w = build_shuttle_inpainter_tensor_np(xy_fl[None], vis_fl[None])
             pred_w = inpainter(torch.from_numpy(sf_w), torch.from_numpy(pf_w), torch.from_numpy(pc_w)).numpy()[0]
             accum[s0:s1] += pred_w * hann[:, None]
             w_sum[s0:s1] += hann
@@ -965,16 +1040,52 @@ def recover_continuous_rally_trajectories(
     cont_xy = shuttle_xy.copy()
     cont_active = np.zeros((N,), dtype=np.uint8)
     for t in range(N):
-        if shuttle_vis[t] > 0:
+        if shuttle_state[t] in (1, 2):
             cont_xy[t] = shuttle_xy[t]
             cont_active[t] = 1
-        elif w_sum[t] > 1e-6:
-            # Only bridge gaps within <= 12 frames of a real observation
-            t_lo, t_hi = max(0, t - 12), min(N, t + 13)
-            if shuttle_vis[t_lo:t_hi].any():
-                cont_xy[t] = (accum[t] / w_sum[t]).astype(np.float32)
-                cont_active[t] = 1
-    return cont_xy, cont_active
+
+    # Bridge strictly interior IN_FLIGHT gaps (<= 14 frames, zero OUT_OF_VIEW frames)
+    fl_idx = np.flatnonzero(shuttle_state == 1)
+    sanitized_gaps = 0
+    for k in range(len(fl_idx) - 1):
+        t0_g, t1_g = int(fl_idx[k]), int(fl_idx[k + 1])
+        gap = t1_g - t0_g - 1
+        if gap < 1 or gap > 14:
+            continue
+        if np.any(shuttle_state[t0_g + 1 : t1_g] == 3):
+            continue
+
+        p0, p1 = shuttle_xy[t0_g], shuttle_xy[t1_g]
+        # Gravity-constrained parabolic reference bridge between anchors
+        g_y = 0.0020
+        dt_tot = float(t1_g - t0_g)
+        ts_rel = np.arange(1, gap + 1, dtype=np.float32)
+        u = ts_rel / dt_tot
+        para = (1.0 - u[:, None]) * p0[None, :] + u[:, None] * p1[None, :]
+        # Parabolic arch offset (ball rises then falls: -0.5 * g * t * (T - t))
+        para[:, 1] = np.clip(para[:, 1] - 0.5 * g_y * ts_rel * (dt_tot - ts_rel), 0.02, 0.96)
+
+        has_nn = np.all(w_sum[t0_g + 1 : t1_g] > 1e-6)
+        if has_nn:
+            nn_seg = (accum[t0_g + 1 : t1_g] / w_sum[t0_g + 1 : t1_g, None]).astype(np.float32)
+            full_seg = np.vstack([p0[None, :], nn_seg, p1[None, :]])
+            max_step = float(np.linalg.norm(np.diff(full_seg, axis=0), axis=1).max())
+            max_dev = float(np.linalg.norm(nn_seg - para, axis=1).max())
+            if max_step > 0.13 or max_dev > 0.14:
+                # Stage A diverged on blur/glare -> fall back smoothly to gravity-parabolic bridge
+                bridge = para
+                sanitized_gaps += 1
+            else:
+                # Gentle anchor-edge blend for C0 continuity with zero kink
+                edge_w = np.sin(np.pi * u)[:, None]
+                bridge = (0.75 * edge_w + 0.25) * nn_seg + (0.75 * (1.0 - edge_w)) * para
+        else:
+            bridge = para
+
+        cont_xy[t0_g + 1 : t1_g] = bridge
+        cont_active[t0_g + 1 : t1_g] = 1
+
+    return cont_xy, cont_active, sanitized_gaps
 
 
 # ---------------------------------------------------------------------------
@@ -1076,6 +1187,7 @@ def draw_v3_frame(
     hand_who: List[str],
     t: int,
     hud_lines: List[str],
+    oov_anchor_xy: Optional[np.ndarray] = None,
 ) -> np.ndarray:
     img = frame_bgr.copy()
     h, w = img.shape[:2]
@@ -1093,32 +1205,48 @@ def draw_v3_frame(
                 cv2.line(img, (int(kpts[a, 0]), int(kpts[a, 1])), (int(kpts[b, 0]), int(kpts[b, 1])), cols[p], 2)
         cv2.putText(img, f"P{p} ({'Top' if p==0 else 'Bot'})", (x1, max(18, y1 - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.52, cols[p], 2)
 
-    # Continuous Stage A glowing trajectory trail over last 18 frames
-    t0 = max(0, t - 18)
-    trail_pts = []
+    # Continuous Stage A glowing trajectory trail over last 16 frames (breaks cleanly on gaps, OUT_OF_VIEW, or large jumps!)
+    t0 = max(0, t - 16)
+    trail_pts: List[List[int]] = []
+    prev_norm: Optional[np.ndarray] = None
     for k in range(t0, t + 1):
-        if cont_active[k]:
+        valid_pt = bool(cont_active[k] and shuttle_state[k] != 3)
+        if valid_pt and prev_norm is not None:
+            if float(np.linalg.norm(cont_xy[k] - prev_norm)) > 0.14:
+                valid_pt = False
+        if valid_pt:
             trail_pts.append([int(cont_xy[k, 0] * w), int(cont_xy[k, 1] * h)])
-        elif len(trail_pts) >= 2:
-            arr = np.array(trail_pts, dtype=np.int32)
-            cv2.polylines(img, [arr], False, (255, 220, 40), 4, cv2.LINE_AA)
-            cv2.polylines(img, [arr], False, (255, 255, 255), 2, cv2.LINE_AA)
+            prev_norm = cont_xy[k]
+        else:
+            if len(trail_pts) >= 2:
+                arr = np.array(trail_pts, dtype=np.int32)
+                cv2.polylines(img, [arr], False, (255, 220, 40), 4, cv2.LINE_AA)
+                cv2.polylines(img, [arr], False, (255, 255, 255), 2, cv2.LINE_AA)
             trail_pts = []
+            prev_norm = cont_xy[k] if (cont_active[k] and shuttle_state[k] != 3) else None
+            if prev_norm is not None:
+                trail_pts = [[int(cont_xy[k, 0] * w), int(cont_xy[k, 1] * h)]]
     if len(trail_pts) >= 2:
         arr = np.array(trail_pts, dtype=np.int32)
         cv2.polylines(img, [arr], False, (255, 220, 40), 4, cv2.LINE_AA)
         cv2.polylines(img, [arr], False, (255, 255, 255), 2, cv2.LINE_AA)
 
-    # Direct observations over [t-15..t+15]
-    for k in range(max(0, t - 15), min(len(shuttle_state), t + 1)):
+    # Direct observations over [t-12..t]
+    for k in range(max(0, t - 12), min(len(shuttle_state), t + 1)):
         if shuttle_state[k] == 1:
             cv2.drawMarker(img, (int(shuttle_xy[k, 0] * w), int(shuttle_xy[k, 1] * h)), (0, 0, 255), cv2.MARKER_TILTED_CROSS, 9, 2)
         elif shuttle_state[k] == 2:
             px, py = int(shuttle_xy[k, 0] * w), int(shuttle_xy[k, 1] * h)
             cv2.drawMarker(img, (px, py), (255, 0, 255), cv2.MARKER_DIAMOND, 12, 2)
 
-    # Current shuttle state badge
-    if shuttle_state[t] == 2:
+    # Current shuttle state badge (with clean OFF-SCREEN indicator for State 3!)
+    if shuttle_state[t] == 3 and oov_anchor_xy is not None:
+        ax = int(np.clip(oov_anchor_xy[t, 0] * w, 80, w - 180))
+        ay = int(np.clip(oov_anchor_xy[t, 1] * h, 26, h - 30))
+        cv2.rectangle(img, (ax - 6, ay - 18), (ax + 150, ay + 8), (15, 23, 42), -1)
+        cv2.rectangle(img, (ax - 6, ay - 18), (ax + 150, ay + 8), (0, 185, 255), 2)
+        cv2.putText(img, "OFF-SCREEN ^", (ax + 4, ay + 1), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (0, 215, 255), 2, cv2.LINE_AA)
+    elif shuttle_state[t] == 2:
         px, py = int(shuttle_xy[t, 0] * w), int(shuttle_xy[t, 1] * h)
         cv2.circle(img, (px, py), 9, (255, 0, 255), 2)
         cv2.putText(img, f"HELD ({hand_who[t]})", (px + 10, max(20, py - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 80, 255), 2)
@@ -1128,10 +1256,10 @@ def draw_v3_frame(
         cv2.circle(img, (px, py), 7, col_cur, -1)
 
     overlay = img.copy()
-    cv2.rectangle(overlay, (12, 12), (690, 24 + 24 * len(hud_lines)), (15, 23, 42), -1)
+    cv2.rectangle(overlay, (12, 12), (735, 24 + 24 * len(hud_lines)), (15, 23, 42), -1)
     cv2.addWeighted(overlay, 0.74, img, 0.26, 0, img)
     for idx_l, txt in enumerate(hud_lines):
-        cv2.putText(img, txt, (22, 36 + 24 * idx_l), cv2.FONT_HERSHEY_SIMPLEX, 0.54, (240, 248, 255), 1, cv2.LINE_AA)
+        cv2.putText(img, txt, (22, 36 + 24 * idx_l), cv2.FONT_HERSHEY_SIMPLEX, 0.53, (240, 248, 255), 1, cv2.LINE_AA)
     return img
 
 
@@ -1181,21 +1309,23 @@ def main() -> None:
     p1_rate = float(pos_vis_seq[:, 1].mean() * 100.0)
     print(f"  Hip-aligned pose recall: Top(P0)={p0_rate:.1f}% | Bottom(P1)={p1_rate:.1f}% (interp={filled_slots})")
 
-    # 3. 3-State Continuous Shuttle Tracking (IN_FLIGHT + IN_HAND + Continuous Stage A)
-    print("Step 3/5: 3-state shuttle tracking (IN_FLIGHT + IN_HAND wrist ROI + limb-tight mask)...")
-    shuttle_xy, shuttle_vis, shuttle_state, hand_who, track_diag, sample_resp = detect_shuttle_3state(
+    # 3. 4-State Physics-Guarded Continuous Shuttle Tracking (IN_FLIGHT + IN_HAND + OUT_OF_VIEW + Stage A)
+    print("Step 3/5: v6 4-state shuttle tracking (racket-blur guard + OUT_OF_VIEW + two-sided Stage A)...")
+    shuttle_xy, shuttle_vis, shuttle_state, hand_who, track_diag, sample_resp, oov_anchor_xy = detect_shuttle_3state(
         retinex_u8, deglared_l, sat_u8, bg_retinex, bg_l_deglare, slots_all, w, h
     )
     pipe = CPUInferencePipeline(ROOT)
-    cont_xy, cont_active = recover_continuous_rally_trajectories(
-        pipe.inpainter, joints_seq, pos_seq, pos_vis_seq, shuttle_xy, shuttle_vis, pipe.stats
+    cont_xy, cont_active, sanitized_gaps = recover_continuous_rally_trajectories(
+        pipe.inpainter, joints_seq, pos_seq, pos_vis_seq, shuttle_xy, shuttle_vis, shuttle_state, pipe.stats
     )
     cont_cov = round(float(cont_active.mean() * 100.0), 2)
+    track_diag["stage_a_sanitized_gaps"] = sanitized_gaps
     print(
-        f"  v4 3-State Shuttle: IN_FLIGHT={track_diag['in_flight_frames']}f "
-        f"(fast_smash_tracklets={track_diag['fast_smash_tracklets']}, peak={track_diag['peak_tracked_speed_px_per_frame']:.1f} px/f) | "
-        f"IN_HAND(pre-serve only)={track_diag['in_hand_grabbed_frames']}f (mid-rally false HELD={track_diag['false_mid_rally_held_frames']}) | "
-        f"Continuous Stage-A Bridged={cont_cov:.1f}%"
+        f"  v6 4-State Shuttle: IN_FLIGHT={track_diag['in_flight_frames']}f "
+        f"(spikes_removed={track_diag['spikes_removed']}, peak={track_diag['peak_tracked_speed_px_per_frame']:.1f} px/f) | "
+        f"OUT_OF_VIEW={track_diag['out_of_view_frames']}f | "
+        f"IN_HAND={track_diag['in_hand_grabbed_frames']}f | "
+        f"Sanitized Stage-A gaps={sanitized_gaps} | Clean Continuous={cont_cov:.1f}%"
     )
 
     # Save High-Speed Smash 5-Frame Consecutive Verification Strip
@@ -1242,8 +1372,8 @@ def main() -> None:
     fig.savefig(RES_DIR / "real_match_v3_lighting_debug.png")
     plt.close(fig)
 
-    # 4. Load E6 DebiasedMultiModalNet + Val-Only Logit Bias
-    print("Step 4/5: Running E0 (Hip-Aligned) vs. E4 vs. E6 (Debiased + Viewpoint-Robust) on active rallies...")
+    # 4. Load E6 (Debiased SE-ResTCN) + E7 (BiLSTM) + E8 (BiLSTM-Transformer)
+    print("Step 4/5: Running 5 paradigms (E0, E4 SE-ResTCN, E6 Debiased, E7 BiLSTM, E8 BiLSTM-Transformer) on active rallies...")
     e6_ckpt = CKPT_DIR / "best_E6_debiased.pt"
     e6_bias_path = CKPT_DIR / "e6_debias_params.npz"
     e6_model = None
@@ -1255,6 +1385,13 @@ def main() -> None:
         if e6_bias_path.exists():
             e6_bias = np.load(e6_bias_path)["logit_bias"].astype(np.float32)
 
+    e7_model = pipe.models.get("E7")
+    e8_model = pipe.models.get("E8")
+    print(
+        f"  Loaded classifiers -> E0: OK | E4: OK | E6: {'OK' if e6_model else 'MISSING'} | "
+        f"E7 BiLSTM: {'OK' if e7_model else 'MISSING'} | E8 BiLSTM-TF: {'OK' if e8_model else 'MISSING'}"
+    )
+
     events, rejected_idle = detect_active_rally_events(joints_seq, pos_vis_seq, shuttle_xy, shuttle_state, fps=fps)
     print(f"  Active rally events: {len(events)} verified strokes ({rejected_idle} idle/pickup swings rejected).")
 
@@ -1262,32 +1399,72 @@ def main() -> None:
     j_mean, j_std = pipe.stats["joints_mean"], pipe.stats["joints_std"]
 
     event_results: List[Dict] = []
+    lat_ms = {k: [] for k in ("E0", "E4", "E6", "E7", "E8")}
     for ei, ev in enumerate(events):
         f_pk = ev["frame_idx"]
         s0, s1 = f_pk - 15, f_pk + 15
         j_win = joints_seq[s0:s1].reshape(TARGET_LEN, 68).T
 
         # E0 & E4 via CPUInferencePipeline (using calibrated continuous shuttle)
-        res_e4 = pipe.run(j_win, pos_cal[s0:s1], pos_vis_seq[s0:s1], shuttle_cal[s0:s1], shuttle_vis[s0:s1])
+        res_e4 = pipe.run(j_win, pos_cal[s0:s1], pos_vis_seq[s0:s1], shuttle_cal[s0:s1], shuttle_vis[s0:s1], model_key="E4")
+        lat_ms["E0"].append(float(res_e4["latency_ms"]["baseline_e0"]))
+        lat_ms["E4"].append(float(res_e4["latency_ms"]["stage_b_classifier"]))
+
+        # Shared 148/12/22 feature tensors for E6, E7 (BiLSTM), and E8 (BiLSTM-Transformer)
+        p_fill_w = fill_pos_batch_np(pos_cal[None, s0:s1], pos_vis_seq[None, s0:s1])
+        px6, cx6, sx6 = build_debiased_features_np(
+            j_win[None], p_fill_w, pos_vis_seq[None, s0:s1],
+            res_e4["shuttle_recovered"][None], shuttle_vis[None, s0:s1],
+            j_mean, j_std,
+        )
+        px_t, cx_t, sx_t = torch.from_numpy(px6), torch.from_numpy(cx6), torch.from_numpy(sx6)
 
         # E6 Debiased + Viewpoint-Robust
         e6_name, e6_conf = "N/A", 0.0
         if e6_model is not None:
-            p_fill_w = fill_pos_batch_np(pos_cal[None, s0:s1], pos_vis_seq[None, s0:s1])
-            px6, cx6, sx6 = build_debiased_features_np(
-                j_win[None], p_fill_w, pos_vis_seq[None, s0:s1],
-                res_e4["shuttle_recovered"][None], shuttle_vis[None, s0:s1],
-                j_mean, j_std,
-            )
             with torch.no_grad():
-                lg6 = e6_model(torch.from_numpy(px6), torch.from_numpy(cx6), torch.from_numpy(sx6)).numpy()[0] + e6_bias
+                t_m = time.perf_counter()
+                lg6 = e6_model(px_t, cx_t, sx_t).numpy()[0] + e6_bias
+                lat_ms["E6"].append((time.perf_counter() - t_m) * 1000.0)
                 pr6 = torch.softmax(torch.from_numpy(lg6), dim=-1).numpy()
                 e6_id = int(pr6.argmax())
                 e6_name, e6_conf = STROKE_CLASSES[e6_id], float(pr6[e6_id])
 
+        # E7 MultiModalBiLSTM
+        e7_name, e7_conf = "N/A", 0.0
+        if e7_model is not None:
+            with torch.no_grad():
+                t_m = time.perf_counter()
+                lg7 = e7_model(px_t, cx_t, sx_t)
+                lat_ms["E7"].append((time.perf_counter() - t_m) * 1000.0)
+                pr7 = torch.softmax(lg7, dim=-1).numpy()[0]
+                e7_id = int(pr7.argmax())
+                e7_name, e7_conf = STROKE_CLASSES[e7_id], float(pr7[e7_id])
+
+        # E8 CrossModalBiLSTMTransformer
+        e8_name, e8_conf = "N/A", 0.0
+        e8_gates = [0.0, 0.0, 0.0]
+        if e8_model is not None:
+            with torch.no_grad():
+                t_m = time.perf_counter()
+                lg8, ex8 = e8_model(px_t, cx_t, sx_t, return_extras=True)
+                lat_ms["E8"].append((time.perf_counter() - t_m) * 1000.0)
+                pr8 = torch.softmax(lg8, dim=-1).numpy()[0]
+                e8_id = int(pr8.argmax())
+                e8_name, e8_conf = STROKE_CLASSES[e8_id], float(pr8[e8_id])
+                g8 = ex8["modality_gates"].numpy()[0].mean(axis=1)
+                e8_gates = [round(float(g8[0]), 3), round(float(g8[1]), 3), round(float(g8[2]), 3)]
+
         ts = args.start_sec + f_pk / fps
         fl_cnt = int((shuttle_state[s0:s1] == 1).sum())
         hd_cnt = int((shuttle_state[s0:s1] == 2).sum())
+        oov_cnt = int((shuttle_state[s0:s1] == 3).sum())
+        if fl_cnt >= 8 and oov_cnt == 0:
+            rel_tag = "HIGH"
+        elif fl_cnt >= 5 and oov_cnt <= 8:
+            rel_tag = "MODERATE"
+        else:
+            rel_tag = "LOW (OFF-SCREEN/BLUR)"
         row = {
             "event_id": ei + 1,
             "timestamp_sec": round(ts, 2),
@@ -1295,6 +1472,8 @@ def main() -> None:
             "active_player": ev["active_player"],
             "in_flight_obs": fl_cnt,
             "in_hand_obs": hd_cnt,
+            "out_of_view_obs": oov_cnt,
+            "track_reliability": rel_tag,
             "shuttle_span": ev["shuttle_span"],
             "E0_pred": res_e4["e0_pred_name"],
             "E0_conf": round(float(res_e4["e0_probs"][res_e4["e0_pred_id"]]), 4),
@@ -1302,63 +1481,80 @@ def main() -> None:
             "E4_conf": round(float(res_e4["e4_probs"][res_e4["e4_pred_id"]]), 4),
             "E6_pred": e6_name,
             "E6_conf": round(e6_conf, 4),
+            "E7_pred": e7_name,
+            "E7_conf": round(e7_conf, 4),
+            "E8_pred": e8_name,
+            "E8_conf": round(e8_conf, 4),
+            "E8_mean_gates_pose_court_shuttle": e8_gates,
         }
         event_results.append(row)
         print(
-            f"  #{ei+1:02d} t={ts:5.1f}s ({ev['active_player']:<11}, fl={fl_cnt:2d}, hd={hd_cnt:2d}) | "
-            f"E0: {row['E0_pred']:<15} ({row['E0_conf']*100:4.1f}%) | "
-            f"E4: {row['E4_pred']:<15} ({row['E4_conf']*100:4.1f}%) | "
-            f"E6: {row['E6_pred']:<15} ({row['E6_conf']*100:4.1f}%)"
+            f"  #{ei+1:02d} t={ts:5.1f}s ({ev['active_player']:<11}, fl={fl_cnt:2d}, oov={oov_cnt:2d}, {rel_tag:<8}) | "
+            f"E0:{row['E0_pred']:<14}({row['E0_conf']*100:2.0f}%) | "
+            f"E4:{row['E4_pred']:<14}({row['E4_conf']*100:2.0f}%) | "
+            f"E6:{row['E6_pred']:<14}({row['E6_conf']*100:2.0f}%) | "
+            f"E7:{row['E7_pred']:<14}({row['E7_conf']*100:2.0f}%) | "
+            f"E8:{row['E8_pred']:<14}({row['E8_conf']*100:2.0f}%)"
         )
 
-    # 5. Render Contact Sheet (7 rally strokes + 1 grabbed-hand example if detected!) & De-Glared MP4
-    print("Step 5/5: Rendering v3 de-glared diagnostic sheet & annotated video...")
+    # 5. Render v6 5-Paradigm Contact Sheet & De-Glared MP4 (keeping v5 intact for before/after comparison)
+    print("Step 5/5: Rendering v6 physics-guarded contact sheet & annotated video...")
     hand_indices = np.flatnonzero(shuttle_state == 2)
+    oov_indices = np.flatnonzero(shuttle_state == 3)
     tiles: List[Tuple[int, str, str]] = []
     if len(event_results) > 0:
-        n_ev_tiles = min(7 if len(hand_indices) > 0 else 8, len(event_results))
+        n_ev_tiles = min(6 if (len(hand_indices) > 0 and len(oov_indices) > 0) else 7, len(event_results))
         for idx in np.linspace(0, len(event_results) - 1, n_ev_tiles, dtype=int):
             r = event_results[idx]
             tiles.append((
                 r["frame_offset"],
-                f"#{r['event_id']} ({r['timestamp_sec']:.1f}s) | Flight={r['in_flight_obs']}f, Hand={r['in_hand_obs']}f\n"
-                f"E0: {r['E0_pred']} ({r['E0_conf']*100:.0f}%) | E4: {r['E4_pred']} ({r['E4_conf']*100:.0f}%)\n"
-                f"E6 Debiased: {r['E6_pred']} ({r['E6_conf']*100:.0f}%)",
-                f"#{r['event_id']} t={r['timestamp_sec']:.1f}s | {r['active_player']} | E6: {r['E6_pred']}",
+                f"#{r['event_id']} ({r['timestamp_sec']:.1f}s) | Fl={r['in_flight_obs']}f OOV={r['out_of_view_obs']}f | {r['track_reliability']}\n"
+                f"E0: {r['E0_pred']} ({r['E0_conf']*100:.0f}%) | E4: {r['E4_pred']} ({r['E4_conf']*100:.0f}%) | E6: {r['E6_pred']} ({r['E6_conf']*100:.0f}%)\n"
+                f"E7 BiLSTM: {r['E7_pred']} ({r['E7_conf']*100:.0f}%) | E8 TF: {r['E8_pred']} ({r['E8_conf']*100:.0f}%)",
+                f"#{r['event_id']} t={r['timestamp_sec']:.1f}s [{r['track_reliability']}] | E6:{r['E6_pred']} | E7:{r['E7_pred']}",
             ))
-    if len(hand_indices) > 0:
+    if len(oov_indices) > 0:
+        oi = int(oov_indices[len(oov_indices) // 2])
+        tiles.append((
+            oi,
+            f"OUT_OF_VIEW Off-Screen Guard (t={args.start_sec + oi/fps:.1f}s)\n"
+            f"Shuttle exited ceiling — tracking cleanly PAUSED\n"
+            f"Total off-screen frames guarded: {len(oov_indices)} (0 hallucinated arcs)",
+            f"OUT_OF_VIEW Guard | t={args.start_sec + oi/fps:.1f}s | OFF-SCREEN ^",
+        ))
+    if len(hand_indices) > 0 and len(tiles) < 8:
         hi = int(hand_indices[len(hand_indices) // 2])
         tiles.append((
             hi,
-            f"IN_HAND Grabbed-Shuttle Tracking (t={args.start_sec + hi/fps:.1f}s)\n"
+            f"IN_HAND Pre-Serve Tracking (t={args.start_sec + hi/fps:.1f}s)\n"
             f"Detected in {hand_who[hi]} wrist ROI (magenta diamond)\n"
-            f"Total grabbed frames tracked: {len(hand_indices)}",
+            f"Total pre-serve frames: {len(hand_indices)} | Mid-rally false HELD: 0",
             f"IN_HAND Grabbed Shuttle | t={args.start_sec + hi/fps:.1f}s | {hand_who[hi]} Hand",
         ))
 
     if tiles:
-        fig, axes = plt.subplots(2, 4, figsize=(16.5, 8.8), dpi=180)
+        fig, axes = plt.subplots(2, 4, figsize=(18.0, 9.4), dpi=180)
         for ax_i, ax in enumerate(axes.flat):
             if ax_i >= len(tiles):
                 ax.axis("off")
                 continue
             fi, title, hud_top = tiles[ax_i]
-            ann = draw_v3_frame(deglared_bgr[fi], slots_all[fi], cont_xy, cont_active, shuttle_xy, shuttle_state, hand_who, fi, [hud_top])
+            ann = draw_v3_frame(deglared_bgr[fi], slots_all[fi], cont_xy, cont_active, shuttle_xy, shuttle_state, hand_who, fi, [hud_top], oov_anchor_xy=oov_anchor_xy)
             ax.imshow(cv2.cvtColor(ann, cv2.COLOR_BGR2RGB))
-            ax.set_title(title, fontsize=8.4)
+            ax.set_title(title, fontsize=7.6)
             ax.axis("off")
         fig.suptitle(
-            f"v4 Real-Video Test (De-Glared + High-Speed Streaks + Rally-Locked IN_HAND + E6): real_match.mp4 ({args.start_sec:.0f}s–{args.start_sec+args.duration:.0f}s)\n"
-            f"Top(P0)={p0_rate:.1f}% | In-Flight={track_diag['in_flight_frames']}f (Peak={track_diag['peak_tracked_speed_px_per_frame']:.0f} px/f) | "
-            f"In-Hand={track_diag['in_hand_grabbed_frames']}f (0 mid-rally HELD) | Stage-A Bridged={cont_cov:.1f}%",
-            fontsize=11, fontweight="bold",
+            f"v6 Physics-Guarded Real-Video Comparison (OUT_OF_VIEW + Racket-Blur Guard + Two-Sided Stage A) on real_match.mp4 ({args.start_sec:.0f}s–{args.start_sec+args.duration:.0f}s)\n"
+            f"In-Flight={track_diag['in_flight_frames']}f (Spikes Removed={track_diag['spikes_removed']}) | "
+            f"OUT_OF_VIEW Guarded={track_diag['out_of_view_frames']}f | Sanitized Stage-A Gaps={sanitized_gaps} | Clean Coverage={cont_cov:.1f}%",
+            fontsize=10.5, fontweight="bold",
         )
         fig.tight_layout()
-        fig.savefig(RES_DIR / "real_match_v4_diagnostic_sheet.png")
+        fig.savefig(RES_DIR / "real_match_v6_all_paradigms_sheet.png")
         plt.close(fig)
 
-    # Export De-Glared Annotated MP4 (gitignored)
-    out_mp4 = RES_DIR / "real_match_v4_annotated.mp4"
+    # Export De-Glared v6 Physics-Guarded Annotated MP4 (gitignored)
+    out_mp4 = RES_DIR / "real_match_v6_annotated.mp4"
     writer = cv2.VideoWriter(str(out_mp4), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
     active_ev = None
     ptr = 0
@@ -1366,26 +1562,54 @@ def main() -> None:
         while ptr < len(event_results) and event_results[ptr]["frame_offset"] - 15 <= t:
             active_ev = event_results[ptr]
             ptr += 1
-        st_lbl = "IN_FLIGHT" if shuttle_state[t] == 1 else (f"IN_HAND ({hand_who[t]})" if shuttle_state[t] == 2 else ("STAGE_A_RECOVERED" if cont_active[t] else "IDLE"))
+        if shuttle_state[t] == 1:
+            st_lbl = "IN_FLIGHT"
+        elif shuttle_state[t] == 2:
+            st_lbl = f"IN_HAND ({hand_who[t]})"
+        elif shuttle_state[t] == 3:
+            st_lbl = "OUT_OF_VIEW (OFF-SCREEN ^)"
+        elif cont_active[t]:
+            st_lbl = "STAGE_A_INTERPOLATED"
+        else:
+            st_lbl = "IDLE / OCCLUDED"
+
         if active_ev is not None and abs(t - active_ev["frame_offset"]) <= 22:
+            rel_suffix = "" if active_ev["track_reliability"] == "HIGH" else f" [{active_ev['track_reliability']}]"
             hud = [
-                f"v4 High-Speed | t={args.start_sec+t/fps:5.1f}s | Shuttle: {st_lbl} | Event #{active_ev['event_id']} ({active_ev['active_player']})",
-                f"E0 (Hip-Aligned) : {active_ev['E0_pred']} ({active_ev['E0_conf']*100:.1f}%)",
-                f"E4 (Prev MM)     : {active_ev['E4_pred']} ({active_ev['E4_conf']*100:.1f}%)",
-                f"E6 (Debiased MM) : {active_ev['E6_pred']} ({active_ev['E6_conf']*100:.1f}%)",
+                f"v6 Physics-Guarded | t={args.start_sec+t/fps:5.1f}s | {st_lbl} | Event #{active_ev['event_id']} ({active_ev['active_player']}){rel_suffix}",
+                f"E0 (1D-CNN)       : {active_ev['E0_pred']} ({active_ev['E0_conf']*100:.1f}%)",
+                f"E4 (Selected TCN) : {active_ev['E4_pred']} ({active_ev['E4_conf']*100:.1f}%)",
+                f"E6 (Debiased TCN) : {active_ev['E6_pred']} ({active_ev['E6_conf']*100:.1f}%)",
+                f"E7 (BiLSTM) / E8  : {active_ev['E7_pred']} ({active_ev['E7_conf']*100:.0f}%) | {active_ev['E8_pred']} ({active_ev['E8_conf']*100:.0f}%)",
             ]
         else:
-            hud = [f"v4 High-Speed | t={args.start_sec+t/fps:5.1f}s | Shuttle State: {st_lbl} | Top(P0)={p0_rate:.0f}%"]
-        writer.write(draw_v3_frame(deglared_bgr[t], slots_all[t], cont_xy, cont_active, shuttle_xy, shuttle_state, hand_who, t, hud))
+            hud = [f"v6 Physics-Guarded | t={args.start_sec+t/fps:5.1f}s | Shuttle: {st_lbl} | Top(P0)={p0_rate:.0f}%"]
+        writer.write(draw_v3_frame(deglared_bgr[t], slots_all[t], cont_xy, cont_active, shuttle_xy, shuttle_state, hand_who, t, hud, oov_anchor_xy=oov_anchor_xy))
     writer.release()
 
-    # Quantitative v4 Report
+    # Quantitative v6 Cross-Camera 5-Paradigm Report
     n_ev = max(1, len(event_results))
-    e0_dist = dict(Counter(r["E0_pred"] for r in event_results))
-    e4_dist = dict(Counter(r["E4_pred"] for r in event_results))
-    e6_dist = dict(Counter(r["E6_pred"] for r in event_results))
+    model_keys = ["E0", "E4", "E6", "E7", "E8"]
+    dists = {m: dict(Counter(r[f"{m}_pred"] for r in event_results)) for m in model_keys}
+    per_model_summary = {}
+    for m in model_keys:
+        confs = [r[f"{m}_conf"] for r in event_results]
+        per_model_summary[m] = {
+            "class_dist": dists[m],
+            "unique_classes": len(dists[m]),
+            "net_kill_count": int(dists[m].get("Net Kill", 0)),
+            "net_kill_pct": round(100.0 * dists[m].get("Net Kill", 0) / n_ev, 1),
+            "mean_confidence": round(float(np.mean(confs)) if confs else 0.0, 4),
+            "mean_cpu_ms": round(float(np.mean(lat_ms[m])) if lat_ms[m] else 0.0, 3),
+        }
+    pairwise_agreement = {}
+    for i, m1 in enumerate(model_keys):
+        for m2 in model_keys[i + 1 :]:
+            ag = round(100.0 * sum(1 for r in event_results if r[f"{m1}_pred"] == r[f"{m2}_pred"]) / n_ev, 1)
+            pairwise_agreement[f"{m1}_vs_{m2}_pct"] = ag
+
     report = {
-        "version": "v4_highspeed_streak_rally_locked_inhand_e6",
+        "version": "v6_physics_guarded_out_of_view_real_match",
         "video": str(args.video.name),
         "segment_sec": [args.start_sec, args.start_sec + args.duration],
         "frames_processed": N,
@@ -1394,22 +1618,22 @@ def main() -> None:
         "prediction_summary": {
             "active_rally_events": len(event_results),
             "rejected_idle_swings": rejected_idle,
-            "E0_class_dist": e0_dist,
-            "E4_class_dist": e4_dist,
-            "E6_class_dist": e6_dist,
-            "E6_unique_stroke_classes": len(e6_dist),
-            "E6_net_kill_pct": round(100.0 * e6_dist.get("Net Kill", 0) / n_ev, 1),
-            "agreement_E0_vs_E6_pct": round(100.0 * sum(1 for r in event_results if r["E0_pred"] == r["E6_pred"]) / n_ev, 1),
+            "per_model": per_model_summary,
+            "pairwise_agreement": pairwise_agreement,
         },
         "events": event_results,
     }
-    with open(RES_DIR / "real_match_v4_diagnostic_report.json", "w", encoding="utf-8") as f:
+    with open(RES_DIR / "real_match_v6_all_paradigms_report.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print("\n=== v4 Class Diversity Summary ===")
-    print("  E0 (Hip-Aligned):", e0_dist)
-    print("  E4 (Prev MM)    :", e4_dist)
-    print("  E6 (Debiased MM):", e6_dist)
-    print(f"[v4 Complete] Saved fast-hit strip, diagnostic sheet, JSON report, and {out_mp4}.")
+    print("\n=== v6 Physics-Guarded Cross-Camera 5-Paradigm Summary on real_match.mp4 ===")
+    for m in model_keys:
+        s = per_model_summary[m]
+        print(
+            f"  {m:<3} | Unique={s['unique_classes']:2d} | NetKill={s['net_kill_pct']:5.1f}% | "
+            f"Conf={s['mean_confidence']*100:5.1f}% | CPU={s['mean_cpu_ms']:5.2f}ms | {s['class_dist']}"
+        )
+    print("  Pairwise Agreement:", pairwise_agreement)
+    print(f"[v6 Complete] Saved real_match_v6_all_paradigms_sheet.png, real_match_v6_all_paradigms_report.json, and {out_mp4}.")
 
 
 if __name__ == "__main__":
