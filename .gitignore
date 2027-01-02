@@ -1,10 +1,11 @@
-# Raw dataset, large videos, ONNX weights, coursework PDF & local cache
-dataset_npy/
+# Large caches, raw source videos, third-party repos, ONNX weights, coursework PDF & local report/slides
 data_cache/
 weights/
 inspiration/
 third_party/
 *.mp4
+!results/birdeye_bwf_annotated.mp4
+!results/wtf2026_farhan_antonsen_annotated.mp4
 *.avi
 *.mov
 *.mkv
@@ -12,7 +13,9 @@ Description of Coursework_Final Assessment.pdf
 Final_Assesment.pdf
 Analysis of PWM modulator in construction of class D amplification (ver2).docx
 ERA222_Group_Presentation.pptx
+ERA222_Final_Project_Presentation.pptx
 ERA222_Slide_by_Slide_Study_Guide.pdf
+ERA222_ERA2504397.pdf
 *.docx
 ~$*
 .streamlit/secrets.toml

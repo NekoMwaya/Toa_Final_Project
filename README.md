@@ -111,6 +111,7 @@ ERA222_Final_Project_Badminton/
 │   ├── best_E7_bilstm.pt         # E7 MultiModalBiLSTM
 │   ├── best_E8_transformer.pt    # E8 CrossModalBiLSTMTransformer
 │   └── norm_stats.npz            # Train-only Z-score normalization stats
+├── dataset_npy/                  # Complete ShuttleSet preprocessed 3-modality dataset (train/val/test, 100,443 .npy files)
 ├── sample_inputs/                # 10 curated unseen holdout clips (.npz + manifest.json) for instant CPU demos
 ├── results/
 │   ├── dataset_audit.json                 # Full 32,203-clip 3-modality audit
@@ -122,8 +123,12 @@ ERA222_Final_Project_Badminton/
 │   ├── final_holdout_metrics.json         # Locked 5-match holdout evaluation (E0–E4 + E5 stress test)
 │   ├── e6_holdout_comparison.json         # E6 holdout & debiasing comparison
 │   ├── sequence_models_holdout.json       # E7 BiLSTM & E8 BiLSTM-Transformer holdout + stress results
-│   ├── birdeye_bwf_report.json / _diagnostic_sheet.png # 2-min in-domain BWF broadcast annotation & sheet
+│   ├── birdeye_bwf_annotated.mp4          # TrackNetV3 + Stage A 2-min BWF broadcast output video (Git LFS)
+│   ├── birdeye_bwf_report.json / _diagnostic_sheet.png # TrackNetV3 + Stage A BWF report (102 events, 81.08%→86.23%)
+│   ├── wtf2026_farhan_antonsen_annotated.mp4 # TrackNetV3 + Stage A BWF WTF 2026 output video (Git LFS)
+│   ├── wtf2026_farhan_antonsen_report.json / _diagnostic_sheet.png # BWF WTF 2026 report (91 events, 79.37%→84.99%)
 │   ├── real_match_v6_all_paradigms_*.json/.png # Zero-shot v6 OOD amateur gym evaluation & sheet
+│   ├── real_match_v7_* & real_match_filtered_* # TrackNetV3 OOD amateur gym comparison reports & sheets
 │   ├── history_E*.json                    # Per-epoch training & validation histories (E0–E8)
 │   └── figures/                           # 10 publication-grade diagnostic, learning-curve & comparison plots
 ├── app.py                        # Primary Live Demo: Broadcast Badminton Hawk-Eye Studio (Streamlit 1.67+)
@@ -201,10 +206,10 @@ python benchmark_and_audit.py
   - Preprocessed pose + court + shuttle `.npy` release: [BST-Badminton-Stroke-type-Transformer](https://github.com/Va6lue/BST-Badminton-Stroke-type-Transformer)
   - Upstream benchmark dataset: [ShuttleSet / CoachAI-Projects (KDD '23)](https://github.com/wywyWang/CoachAI-Projects) by Wang et al. (2023).
 - **Download Date:** November 2026 (`dataset_npy` local snapshot timestamp `2026-11-28`).
-- **License & Usage Conditions:** Provided for **academic and non-commercial research/educational use** under the upstream ShuttleSet / CoachAI academic terms; raw broadcast clips and the 96,609 `.npy` files are **not redistributed** in this repository (excluded via `.gitignore`) to respect source usage conditions and GitHub storage limits. Only 10 small anonymized unseen holdout `.npz` test samples (`sample_inputs/`, ~11 KB each) are bundled to enable reproducible CPU demonstration.
+- **License & Usage Conditions:** Provided for **academic and non-commercial research/educational use** under the upstream ShuttleSet / CoachAI academic terms. Per course assessment requirements, the preprocessed `dataset_npy/` files are included directly in this individual submission repository strictly for non-commercial grading and full training reproducibility alongside 10 small unseen holdout `.npz` test samples (`sample_inputs/`, ~11 KB each) and the two TrackNetV3 + Stage A annotated broadcast output videos (`results/birdeye_bwf_annotated.mp4` and `results/wtf2026_farhan_antonsen_annotated.mp4`, stored via **Git LFS** — run `git lfs pull` if cloning without automatic LFS download).
 
 ### Reproducing Training & Evaluation From Scratch
-1. Download `dataset_npy/` from the authorized source above and place it in the repository root so `dataset_npy/{train,val,test}/` exists.
+1. Ensure `dataset_npy/{train,val,test}/` is present (already bundled in this repository; also downloadable from the authorized upstream sources above).
 2. Run the complete pipeline sequentially:
 
 ```bash
